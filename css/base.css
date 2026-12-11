@@ -1,0 +1,82 @@
+/* =====================================================================
+   [BASE]  الأساسيات: الخطوط، المسافات، الأزرار، الكروت المشتركة
+   Shared building blocks used by every section.
+   ===================================================================== */
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;overflow-x:hidden}
+[hidden]{display:none!important}
+img,svg{max-width:100%}
+sub,sup{font-size:.7em;line-height:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* [BASE-LAYOUT] page width + side gutter (safe on notched phones) */
+.wrap{max-width:1180px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)}
+
+/* [BASE-SECTION] every section: icon + title + one line */
+.sec{padding-block:64px 8px;scroll-margin-top:calc(var(--topH,64px) + 8px)}
+.sec-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.sec-ic{width:48px;height:48px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--cyan);display:grid;place-items:center;margin-bottom:12px}
+.sec-ic svg{width:24px;height:24px}
+.sec-h h2{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sec-h p{color:var(--muted);margin:6px 0 0;max-width:60ch}
+html[dir="rtl"] .sec-h h2{font-weight:700;letter-spacing:0}
+
+/* [BASE-BUTTONS] */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;
+  font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;border:1.5px solid var(--accent);background:transparent;color:var(--accent);
+  transition:transform .15s,background .15s,color .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:var(--accent);color:var(--on)}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* [BASE-SEGMENT] two-way switch (Acidic | Basic) */
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;min-height:38px;padding:6px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+
+/* [BASE-CHIPS] small round buttons (groups, colours) */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:13.5px;font-weight:700;padding:5px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.chip .sw{width:14px;height:14px}
+
+/* [BASE-PANEL] big rounded box */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel h3{font-family:var(--f-display);font-size:19px;margin:0}
+
+/* [BASE-PICK] big choice buttons (quiz answers) */
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;
+  transition:border-color .15s,transform .15s;min-width:0}
+.opt:hover:not([disabled]){border-color:var(--cyan);transform:translateY(-1px)}
+.opt[disabled]{cursor:default}
+.opt>svg{flex:none;width:34px}.opt>svg.w2{width:68px}
+.opt .big{font-family:var(--f-display);font-size:22px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--hit);background:color-mix(in srgb,var(--hit) 12%,var(--bg))}
+.q{font-size:clamp(17px,2.4vw,20px);font-weight:700;margin:0;text-wrap:balance}
+.okc{color:var(--ok)}.hitc{color:var(--hit)}
+.score{font-family:var(--f-display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+
+/* [BASE-EQUATION] "tube + reagent → result" used in cards, lab and quiz */
+.sw{width:14px;height:14px;border-radius:50%;border:1px solid var(--edge);flex:none;display:inline-block}
+.sw.cl{border-style:dashed;background:transparent}
+.eq{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.eq .s svg{width:22px;height:auto}
+.eq .r svg{width:42px;height:auto}.eq .r svg.w2{width:84px}
+.eq .op{color:var(--muted);font-weight:700}
+.num,.then{font-weight:700;color:var(--muted);font-size:13px}
+.rchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);
+  font-weight:700;font-size:13.5px;max-width:100%;overflow-wrap:anywhere}
+.rchip svg{width:11px;height:16px;color:var(--glass);flex:none}
+.res{display:flex;align-items:center;gap:7px;font-weight:700}
+.res em,.res-text{font-style:normal}

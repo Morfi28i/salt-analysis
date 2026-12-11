@@ -1,0 +1,43 @@
+/* =====================================================================
+   [COLORS]  كل ألوان الموقع هنا وبس — All site colours live here only.
+   Light mode first, then the same names for dark mode.
+   The chemistry colours (precipitates, flames) are in js/data.js → [DATA-COLORS].
+   ===================================================================== */
+
+:root{
+  --bg:#ffffff;        /* page background */
+  --surface:#f4f4f5;   /* cards and panels */
+  --ink:#000000;       /* main text */
+  --muted:#5f5f66;     /* secondary text */
+  --line:#e4e4e7;      /* borders */
+  --accent:#000000;    /* buttons */
+  --on:#ffffff;        /* text on buttons */
+  --cyan:#0e7490;      /* the one colour touch: highlights, reagents (dark enough to read on white) */
+  --hit:#dc2626;       /* wrong answers */
+  --ok:#15803d;        /* right answers */
+  --warn:#b45309;      /* hazard labels (safety) */
+  --glass:#52525b;     /* test-tube glass */
+  --salt:#b4b0a6;      /* solid salt in a tube */
+  --edge:#71717a;      /* thin outlines */
+
+  --f-display:'Bricolage Grotesque',system-ui,sans-serif;
+  --f-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --f-ar:'IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+
+/* dark mode — follows the phone/computer setting unless the visitor picks one */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --surface:#121212; --ink:#ffffff; --muted:#a3a3a3; --line:#262626;
+    --accent:#ffffff; --on:#000000; --cyan:#22d3ee; --hit:#ff6b5b; --ok:#4ade80; --warn:#fbbf24;
+    --glass:#d4d4d8; --salt:#9c968b; --edge:#a3a3a3; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#121212; --ink:#ffffff; --muted:#a3a3a3; --line:#262626;
+  --accent:#ffffff; --on:#000000; --cyan:#22d3ee; --hit:#ff6b5b; --ok:#4ade80; --warn:#fbbf24;
+  --glass:#d4d4d8; --salt:#9c968b; --edge:#a3a3a3; color-scheme:dark;
+}
+
+/* Arabic uses the Arabic font everywhere */
+html[dir="rtl"]{ --f-display:var(--f-ar); --f-body:var(--f-ar); }

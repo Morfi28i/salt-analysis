@@ -1,0 +1,68 @@
+<!doctype html>
+<!--
+  [TOOL-QA]  اختبار تلقائي للموقع كله — شغّله بعد أي تعديل وقبل الرفع.
+  Open http://localhost:5500/tools/qa.html while the local server runs.
+  It loads the site in a hidden frame and checks every group, map link, lab reagent,
+  quiz mode, exam, course tab, both languages, and phone width (no sideways scroll).
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار الموقع · Salt Analysis</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0b0b0c;color:#eee;font-family:system-ui,sans-serif;padding:20px;max-width:900px;margin-inline:auto}
+  h1{font-size:20px;margin:0 0 4px} p{color:#999;margin:0 0 16px}
+  button{font:inherit;padding:8px 18px;border-radius:999px;border:0;background:#22d3ee;color:#000;font-weight:700;cursor:pointer}
+  ul{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:6px}
+  li{padding:8px 12px;border-radius:10px;background:#161616;display:flex;gap:10px}
+  .ok{color:#4ade80}.bad{color:#ff6b5b}
+  #sum{font-weight:800;font-size:18px}
+  iframe{position:absolute;left:-9999px;width:360px;height:740px;border:0}
+</style>
+</head>
+<body>
+<h1>اختبار الموقع التلقائي</h1>
+<p>بيفتح الموقع في الخلفية ويجرّب كل حاجة. لو كله أخضر، الموقع جاهز.</p>
+<button id="run" type="button">شغّل الاختبار</button>
+<div id="sum" role="status"></div>
+<ul id="out"></ul>
+<iframe id="f" title="site" src="../index.html?preview=1"></iframe>
+<script>
+const out=document.getElementById('out'), sum=document.getElementById('sum');
+const line=(ok,txt)=>{const li=document.createElement('li');li.innerHTML=`<b class="${ok?'ok':'bad'}">${ok?'✓':'✕'}</b><span>${txt}</span>`;out.appendChild(li);return ok};
+function run(){
+  out.innerHTML=''; const w=document.getElementById('f').contentWindow, d=w.document, E=c=>w.eval(c);
+  const errs=[]; w.onerror=(m)=>errs.push(m);
+  const t=(name,fn)=>{try{const r=fn();return line(r!==false,name+(typeof r==='string'?' — '+r:''))}catch(e){return line(false,name+' — '+e.message)}};
+  let pass=0,all=0; const T=(n,f)=>{all++;if(t(n,f))pass++};
+  for(const lang of [false,true]){
+    const L=lang?'(عربي)':'(English)';
+    E(`AR=${lang};renderAll()`);
+    T(`كل مجموعات دليل الكشوف ${L}`,()=>E(`[...ACID,...BASE].every(g=>{tv.s=g.id[0]==='a'?'acid':'base';tv.g=g.id;tv.q='';tv.col=null;testsRender();return tList.querySelectorAll('.card').length===(g.ions||[]).length})`));
+    T(`كل روابط الخريطة بتفتح كارت ${L}`,()=>E(`[...document.querySelectorAll('.mm-leaf')].every(b=>{openTest(b.dataset.go);return !!document.getElementById(b.dataset.go)})`));
+    T(`كل كاشف مع كل عينة في المعمل ${L}`,()=>E(`['acid','base'].every(s=>Object.keys(SIM[s].ions).every(k=>{lab.s=s;lab.ion=k;lab.log=Object.keys(SIM[s].reag);labRender();return true}))`));
+    T(`الكويز بكل أنواعه (200 سؤال) ${L}`,()=>E(`['result','reverse','group','book'].every(m=>{quiz.mode=m;for(let i=0;i<50;i++){newQ(null,true);if(quiz.q.opts.length!==(quiz.q.kind==='group'&&quiz.q.p.s==='acid'?3:4))return false;quizAnswer(quiz.q.opts[0])}return true})`));
+    T(`كل تبويبات المذاكرة ${L}`,()=>E(`TABS.every(([k])=>{st.tab=k;studyRender();return studyBox.innerText.trim().length>20})`));
+    T(`الامتحان من الأول للآخر يدي 10/10 ${L}`,()=>E(`st.tab='exam';examStart();ex.pa=ex.a;ex.pc=ex.c;ex.pf=ex.right;examFinish();ex.score===10`));
+    T(`كل تبويبات المنهج والحاسبات ${L}`,()=>E(`['safety','measure','separate','tech'].every(k=>{crs.tab=k;courseRender();return courseBox.innerText.length>50})`));
+    if(lang) T('مفيش كلام إنجليزي متساب في النسخة العربية (غير الصيغ)',()=>{
+      const left=new Set(),walk=d.createTreeWalker(d.body,4);let n;
+      while(n=walk.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,svg,.skills,.dev-links,[dir="ltr"],bdi,.brand,.dhikr,.glossary,.dev-name,[lang="en"],.formula,.gloss,kbd,.qr-url'))continue;
+        for(const m of n.textContent.matchAll(/\b[a-z]{4,}\b/g)) if(!['buff'].includes(m[0])) left.add(m[0])}
+      return left.size?[...left].join(', '):true});
+  }
+  E(`AR=false;st.tab='quiz';quiz.mode='result';quiz.q=null;crs.tab='safety';renderAll()`);
+  T('مفيش سكرول جانبي على موبايل 360 بكسل',()=>d.documentElement.scrollWidth<=w.innerWidth||`${d.documentElement.scrollWidth}px`);
+  T('صيغ الأملاح صح (FeCl3, Fe2(SO4)3, (NH4)2CO3, Hg2Cl2)',()=>E(`formula('Fe{3+}','Cl{-}')==='FeCl3'&&formula('Fe{3+}','SO4{2-}')==='Fe2(SO4)3'&&formula('NH4{+}','CO3{2-}')==='(NH4)2CO3'&&formula('Hg2{2+}','Cl{-}')==='Hg2Cl2'`));
+  T('قسم المطور والكريدت موجودين',()=>!!d.querySelector('#dev .dev-card')&&/Morfi/.test(d.querySelector('.foot-copy').innerText));
+  T('شريط الصلاة على النبي والذكر موجودين',()=>/النبي/.test(d.querySelector('.dhikr').innerText)&&d.getElementById('dhikr').innerText.length>3);
+  T('مفيش أخطاء في الكونسول',()=>errs.length?errs.join(' | '):true);
+  sum.innerHTML=`<span class="${pass===all?'ok':'bad'}">${pass} / ${all} نجحوا</span>`;
+}
+document.getElementById('run').addEventListener('click',run);
+document.getElementById('f').addEventListener('load',()=>setTimeout(run,800));
+</script>
+</body>
+</html>

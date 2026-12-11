@@ -1,413 +1,46 @@
 <!doctype html>
+<!--
+  موقع تحليل الأملاح — Salt Analysis Bench
+  Designed & developed by Morfi · https://morfi28i.github.io/portfolio/
+
+  خريطة الملف (ابحث عن الكلمة اللي بين [ ] عشان توصل على طول):
+  [SVG-DEFS] [TOPBAR] [DHIKR] [HERO] [MAP] [LAB] [TESTS] [STUDY] [COURSE] [DEV] [FOOTER] [SCRIPTS]
+  Every [TAG] with its file and line: TAGS.md (run: python3 tools/tags.py)
+  The full "where do I change what" table is in README.md.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Morfi">
-<meta name="description" content="Interactive guide to qualitative salt analysis: a virtual lab, every confirmatory test drawn as you see it, search, colour finder and quiz. English and Arabic.">
+<meta name="description" content="Interactive guide to qualitative salt analysis: run the experiments yourself, every confirmatory test drawn as you see it, a full map and a quiz. English and Arabic.">
 <meta property="og:title" content="Salt Analysis Bench">
 <meta property="og:description" content="Identify acidic and basic radicals step by step, with every test drawn as you see it in the lab.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M12 4h8M13.5 4v8.5L6.3 25.2A3 3 0 0 0 8.9 29.6h14.2a3 3 0 0 0 2.6-4.4L18.5 12.5V4%22 fill=%22none%22 stroke=%22%230891b2%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M9.6 20.5h12.8l2 3.8a1.6 1.6 0 0 1-1.4 2.4H9a1.6 1.6 0 0 1-1.4-2.4z%22 fill=%22%230891b2%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<meta property="og:image" content="https://morfi28i.github.io/salt-analysis/img/og.png">
+<meta property="og:url" content="https://morfi28i.github.io/salt-analysis/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-192.png">
 <title>Salt Analysis Bench</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M12 4h8M13.5 4v8.5L6.3 25.2A3 3 0 0 0 8.9 29.6h14.2a3 3 0 0 0 2.6-4.4L18.5 12.5V4%22 fill=%22none%22 stroke=%22%230891b2%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M9.6 20.5h12.8l2 3.8a1.6 1.6 0 0 1-1.4 2.4H9a1.6 1.6 0 0 1-1.4-2.4z%22 fill=%22%230891b2%22/%3E%3C/svg%3E">
+<!-- [EARLY] pick the saved theme and language before the page paints (no flash) -->
+<script>
+try{var d=document.documentElement,t=localStorage.getItem('salt-theme');if(t==='dark'||t==='light')d.dataset.theme=t;
+if(localStorage.getItem('salt-lang')==='ar'){d.lang='ar';d.dir='rtl';d.setAttribute('data-wait','');setTimeout(function(){d.removeAttribute('data-wait')},1500)}}catch(e){}
+</script>
+<style>html[data-wait] body{opacity:0}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
-<style>
-/* Layout: lab bench — each scheme opens with a reagent ladder, then every radical is a card of test tubes showing the real colour you see */
-/* premium black and white with a single cyan touch (chosen by the developer) */
-:root{
-  --bg:#ffffff; --surface:#f4f4f5; --ink:#000000; --muted:#5f5f66; --line:#e4e4e7;
-  --accent:#000000; --on:#ffffff; --cyan:#0891b2; --amber:#0891b2; --hit:#dc2626; --ok:#15803d;
-  --glass:#52525b; --liq:#e8f4f8; --salt:#b4b0a6; --edge:#71717a;
-  --f-display:'Bricolage Grotesque',system-ui,sans-serif;
-  --f-body:'Atkinson Hyperlegible',system-ui,sans-serif;
-  --f-ar:'IBM Plex Sans Arabic',system-ui,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#000000; --surface:#121212; --ink:#ffffff; --muted:#a3a3a3; --line:#262626;
-  --accent:#ffffff; --on:#000000; --cyan:#22d3ee; --amber:#22d3ee; --hit:#ff6b5b; --ok:#4ade80;
-  --glass:#d4d4d8; --liq:#1f2326; --salt:#9c968b; --edge:#a3a3a3; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#000000; --surface:#121212; --ink:#ffffff; --muted:#a3a3a3; --line:#262626;
-  --accent:#ffffff; --on:#000000; --cyan:#22d3ee; --amber:#22d3ee; --hit:#ff6b5b; --ok:#4ade80;
-  --glass:#d4d4d8; --liq:#1f2326; --salt:#9c968b; --edge:#a3a3a3; color-scheme:dark}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
-[hidden]{display:none!important}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.muted{color:var(--muted)}
-sub,sup{font-size:.7em;line-height:0}
-/* site chrome */
-.topbar{position:sticky;isolation:isolate;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.dhikr{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 10px;padding:7px 16px;font-family:var(--f-ar);font-size:14.5px;line-height:1.5;text-align:center;background:color-mix(in srgb,var(--accent) 14%,var(--bg));border-bottom:1px solid var(--line);color:var(--ink)}
-.dhikr .salah{font-weight:700;color:var(--accent)}
-.dhikr .sep{color:var(--muted)}
-#dhikr{transition:opacity .4s ease}
-#dhikr.fade{opacity:0}
-@media (max-width:560px){.dhikr .sep{display:none}.dhikr{flex-direction:column;gap:0;font-size:13.5px}}
-.topbar .wrap{height:60px;display:flex;align-items:center;gap:20px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--f-display);font-weight:800;font-size:18px;white-space:nowrap}
-.brand svg{width:28px;height:28px;color:var(--ink)}
-.links{display:flex;gap:2px;margin-inline-start:auto}
-.links a{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;padding:7px 12px;border-radius:8px}
-.links a:hover{color:var(--ink);background:var(--surface)}
-.tools{display:flex;gap:8px;align-items:center}
-.icon-btn{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
-.icon-btn svg{width:18px;height:18px}
-@media (max-width:860px){
-  .topbar .wrap{height:auto;flex-wrap:wrap;padding-block:8px;row-gap:4px}
-  .tools{margin-inline-start:auto}
-  .links{order:3;flex:1 0 100%;margin-inline-start:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:-6px}
-  .links::-webkit-scrollbar{display:none}
-  .links a{flex:none;padding:8px 10px 10px;font-size:13.5px;line-height:1.35}
-  .links{max-height:60px;padding-bottom:2px;transition:max-height .2s ease,opacity .12s ease}
-  .topbar.nav-up .links{max-height:0;opacity:0;pointer-events:none}
-  .topbar.nav-up .wrap{row-gap:0}
-}
-@media (max-width:860px) and (prefers-reduced-motion:reduce){.links{transition:none}}
-.hero{padding-block:56px 32px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
-@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-block:32px 16px;gap:24px}}
-.eyebrow{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:10px}
-.lede{font-size:18px}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;border:1.5px solid var(--accent);transition:transform .15s,background .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn.pri{background:var(--accent);color:var(--on)}
-.btn.alt{background:transparent;color:var(--accent)}
-.btn.ghost{border-color:var(--line);color:var(--muted);background:transparent}
-.btn:focus-visible,.opt:focus-visible,.icon-btn:focus-visible,.links a:focus-visible,.search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.stats{display:flex;flex-wrap:wrap;gap:32px;margin-top:32px}
-.stats b{display:block;font-family:var(--f-display);font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.stats span{color:var(--muted);font-size:13px}
-.rack{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:36px 16px 22px;display:flex;justify-content:center;align-items:end;gap:2px;position:relative;overflow:hidden}
-.rack svg{width:12%;max-width:58px;height:auto;position:relative;z-index:1}
-.rack::after{content:"";position:absolute;inset-inline:16px;bottom:30px;height:12px;border-radius:4px;background:var(--glass);opacity:.3}
-.sec{padding-block:56px 8px;scroll-margin-top:calc(var(--topH,61px) + 10px)}
-.sec-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
-.sec-h h2{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4vw,40px);margin:0;letter-spacing:-.01em}
-.sec-h p{color:var(--muted);margin:6px 0 0;max-width:62ch}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:18px;min-height:220px}
-.trail{display:flex;flex-wrap:wrap;gap:6px}
-.trail span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg);color:var(--muted)}
-.trail span.pos{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.q{font-size:20px;font-weight:700;margin:0;text-wrap:balance}
-.q .rg{color:var(--amber)}
-.okc{color:var(--ok)}.hitc{color:var(--hit)}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.opt{display:flex;align-items:center;gap:12px;text-align:start;font:inherit;color:var(--ink);padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:border-color .15s,transform .15s}
-.opt:hover:not([disabled]){border-color:var(--accent);transform:translateY(-1px)}
-.opt[disabled]{cursor:default}
-.opt svg{flex:none;width:44px;height:auto}.opt svg.w2{width:88px}
-.opt .big{font-family:var(--f-display);font-size:22px}
-.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
-.opt.wrong{border-color:var(--hit);background:color-mix(in srgb,var(--hit) 12%,var(--bg))}
-.result{max-width:560px}
-.qv{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.qv svg{flex:none;width:64px;height:auto}.qv svg.w2{width:128px}
-.qv em{font-style:normal;font-weight:700;color:var(--hit)}
-.score{font-family:var(--f-display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
-.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:6px}
-.search{flex:1 1 280px;max-width:460px;position:relative;display:block}
-.search svg{position:absolute;inset-inline-start:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted)}
-.search input{width:100%;font:inherit;padding:12px 18px;padding-inline-start:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
-.empty{color:var(--muted);padding:24px 0}
-/* experiment bench */
-.bench-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
-.seg button{font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
-.seg button:focus-visible,.bottle:focus-visible,.ans:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.b-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px}
-.b-low{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:14px}
-@media (max-width:860px){.b-grid,.b-low{grid-template-columns:minmax(0,1fr)}}
-.stage{align-items:center;text-align:center;justify-content:space-between}
-.stage .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
-.stage .sid{font-family:var(--f-display);font-weight:800;font-size:22px;margin-top:2px}
-.tube-big{position:relative;height:262px;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.tube-big svg{width:100px;height:auto}.tube-big svg.w2{width:224px}
-.drop{position:absolute;top:0;left:50%;width:11px;height:15px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--accent);transform:translateX(-50%);opacity:0}
-.pour .drop{animation:drop .5s ease-in forwards}
-.pour svg{animation:appear .5s .35s both}
-@keyframes drop{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,95px)}}
-@keyframes appear{from{opacity:.15;transform:scale(.95)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.pour .drop,.pour svg{animation:none}}
-.b-res{margin:0;font-size:17px;min-height:2.6em}
-.b-res em{font-style:normal;font-weight:700;color:var(--hit)}
-.warn{color:var(--amber);font-weight:700;font-size:15px}
-.panel h3{font-family:var(--f-display);font-size:19px;margin:0}
-.shelf-sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:-8px}
-.bottles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
-.bottle{display:flex;align-items:center;gap:9px;font:inherit;font-size:14px;font-weight:700;text-align:start;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;transition:border-color .15s,transform .15s}
-.bottle:hover{border-color:var(--accent);transform:translateY(-1px)}
-.bottle svg{flex:none;width:18px;height:26px;color:var(--glass)}
-.bottle small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
-.bottle.used{border-style:dashed}
-.bottle.used::after{content:"✓";margin-inline-start:auto;color:var(--ok);font-weight:700}
-.bottle.gr svg path:last-child{fill:var(--amber)}
-.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;counter-reset:n}
-.log li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:14.5px}
-.log li:first-child{border-top:0}
-.log li::before{counter-increment:n;content:counter(n);font-weight:700;color:var(--muted);min-width:18px;font-variant-numeric:tabular-nums}
-.log svg{flex:none;width:28px;height:auto}.log svg.w2{width:56px}
-.log em{font-style:normal;font-weight:700;color:var(--hit)}
-.log .warn{font-size:13px}
-.answers{display:flex;flex-wrap:wrap;gap:8px}
-.ans{font:inherit;font-weight:700;font-size:16px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.ans:hover:not([disabled]){border-color:var(--accent)}
-.ans[disabled]{cursor:default}
-.ans.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
-.ans.wrong{border-color:var(--hit);opacity:.55;text-decoration:line-through}
-.hintbox{background:color-mix(in srgb,var(--amber) 12%,var(--bg));border-radius:12px;padding:10px 14px;font-size:14.5px}
-.dots{display:flex;flex-wrap:wrap;gap:4px;margin-block:2px}
-.sw{width:14px;height:14px;border-radius:50%;border:1px solid var(--edge);flex:none;display:inline-block}
-.sw.cl{border-style:dashed;background:transparent}
-.grack{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 16px}
-.gt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 10px 8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-width:70px;transition:border-color .15s,transform .15s}
-.gt:hover{border-color:var(--accent);transform:translateY(-2px)}
-.gt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.gt svg{width:30px;height:auto}.gt svg.w2{width:60px}
-.gt b{font-size:13.5px}
-.card{scroll-margin-top:calc(var(--topH,61px) + 70px)}
-.tests .tx{display:flex;flex-direction:column;gap:4px}
-.tests svg{width:40px}.tests svg.w2{width:80px}
-.rgl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.num,.then{font-weight:700;color:var(--muted);font-size:13px}
-.rchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:700;font-size:13.5px;max-width:100%}
-.rchip svg{width:11px!important;height:16px;color:var(--glass);flex:none}
-.res{display:flex;align-items:center;gap:7px}
-.res em{font-style:normal;font-weight:700;color:var(--hit)}
-.tnote{display:block;color:var(--muted);font-style:italic;font-size:12px}
-.pourrow{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-.bigbottle{display:inline-flex;flex-direction:column;align-items:center;gap:6px;color:var(--glass)}
-.bigbottle svg{width:36px;height:50px}
-.bigbottle b{font-size:13px;color:var(--amber);max-width:200px;text-align:center}
-.parrow{width:34px;height:18px;color:var(--muted);align-self:center}
-html[dir="rtl"] .parrow{transform:scaleX(-1)}
-.bigtube svg{width:46px;height:auto}
-.yn .opt{flex-direction:column;align-items:flex-start;gap:6px}
-.mini{display:flex;gap:2px;align-items:flex-end;flex-wrap:wrap}
-.mini svg{width:28px;height:auto}.mini svg.w2{width:56px}
-.eq{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.eq .s svg{width:22px!important;height:auto}
-.eq .r svg{width:42px!important;height:auto}.eq .r svg.w2{width:84px!important}
-.eq .op{color:var(--muted);font-weight:700;font-size:16px}
-.obs .eq .s svg{width:26px!important}.obs .eq .r svg{width:52px!important}.obs .eq .r svg.w2{width:104px!important}
-.obs{flex-wrap:wrap}
-.qv .eq .s svg{width:30px!important}.qv .eq .r svg{width:64px!important}.qv .eq .r svg.w2{width:128px!important}
-.qv .rchip{font-size:15px}
-.qv{background:var(--bg);border-radius:14px;padding:14px}
-.opt>svg{flex:none;width:34px!important}.opt>svg.w2{width:68px!important}
-.sec-ic{width:50px;height:50px;border-radius:14px;background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:var(--accent);display:grid;place-items:center;margin-bottom:12px}
-.sec-ic svg{width:26px;height:26px}
-.stat{display:flex;align-items:center;gap:12px}
-.stic{width:46px;height:46px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--glass);flex:none}
-.stic svg{width:24px;height:30px}
-.dev-facts>div{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
-.dev-facts svg{grid-row:span 2;width:22px;height:22px;color:var(--accent)}
-.skills span{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px}
-.tile{width:24px;height:24px;border-radius:6px;background:var(--b);color:var(--t);font-style:normal;font-weight:800;font-size:11.5px;display:grid;place-items:center;font-family:var(--f-display)}
-.rx .liq,.rx .ppt,.rx .ringb{transform-box:fill-box;transform-origin:50% 100%}
-.rx .dropx{opacity:0}
-.rx{cursor:pointer}
-.rx.play .dropx{animation:dropx .6s ease-in both}
-.rx.play .liq{animation:fillup .7s .25s ease-out both}
-.rx.play .ppt{animation:settle .8s .9s ease-out both}
-.rx.play .pp circle{animation:sink 1s .75s ease-in both}
-.rx.play .pp circle:nth-child(2){animation-delay:.9s}.rx.play .pp circle:nth-child(3){animation-delay:1.05s}.rx.play .pp circle:nth-child(4){animation-delay:1.2s}
-.rx.play .ringb{animation:fadein .8s .9s both}
-.rx.play .gasg{animation:fadein .9s .7s both}
-.rx.play .t2{animation:fadein .6s 1.5s both}
-@keyframes dropx{0%{opacity:1;transform:translateY(-12px)}85%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
-@keyframes fillup{from{transform:scaleY(0)}to{transform:none}}
-@keyframes settle{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
-@keyframes sink{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
-@keyframes fadein{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.rx.play *{animation:none!important}}
-/* mind map */
-.mm{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px 20px;overflow:hidden}
-.mm-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.mm-lines path{fill:none;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:0}
-.mm.play .mm-lines path{animation:drawl 1.4s ease-out both}
-@keyframes drawl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){.mm.play .mm-lines path{animation:none}}
-.mm-lines text{font-size:11px;font-weight:700;fill:var(--muted);font-family:var(--f-body)}
-.mm-root{position:relative;z-index:1;margin:0 auto 40px;width:max-content;max-width:100%;display:flex;align-items:center;gap:12px;padding:12px 22px 12px 14px;border-radius:999px;background:var(--accent);color:var(--on);font-family:var(--f-display);font-weight:800;font-size:20px}
-.mm-root svg{width:16px!important;height:auto}
-.mm-cols{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
-@media (max-width:860px){.mm-cols{grid-template-columns:minmax(0,1fr)}}
-.mm-col{display:flex;flex-direction:column;gap:34px;min-width:0}
-.mm-branch{align-self:center;padding:9px 18px;border-radius:999px;font-weight:800;font-family:var(--f-display);font-size:17px;border:2px solid currentColor;background:var(--bg)}
-.mm-col.acid .mm-branch{color:var(--hit)}.mm-col.base .mm-branch{color:var(--amber)}
-.mm-row{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:22px;align-items:center}
-.mm-g{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.mm-g b{font-family:var(--f-display);font-size:17px;color:var(--accent)}
-.mm-g .rchip{font-size:12px;padding:2px 8px 2px 6px;white-space:normal}
-.mm-leaves{display:flex;flex-wrap:wrap;gap:6px}
-.mm-leaf{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;min-width:52px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:12px;font-weight:700;transition:transform .15s,border-color .15s}
-.mm-leaf:hover{transform:translateY(-2px);border-color:var(--accent)}
-.mm-leaf:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mm-leaf svg{width:22px!important;height:auto}.mm-leaf svg.w2{width:44px!important}
-html[dir="rtl"] .mm-g b,html[dir="rtl"] .mm-root,html[dir="rtl"] .mm-branch{font-weight:700}
-/* content loads in as you scroll */
-html.rv-on .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-html.rv-on .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){html.rv-on .rv{opacity:1;transform:none;transition:none}}
-.progress{position:absolute;inset-inline-start:0;bottom:-1px;height:3px;width:0;background:var(--cyan);border-radius:0 3px 3px 0;transition:width .1s linear}
-.tools{position:relative}
-.palpop{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:30;width:250px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 18px 40px -12px #0008;display:grid;gap:4px}
-.palpop h4{margin:2px 6px 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.palpop button{display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:transparent;border:1.5px solid transparent;border-radius:10px;padding:7px 8px;cursor:pointer;text-align:start}
-.palpop button:hover{background:var(--bg)}
-.palpop button[aria-checked="true"]{border-color:var(--accent)}
-.palpop button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.palpop .duo{display:flex;flex:none}
-.palpop .duo i{width:18px;height:18px;border-radius:50%;border:2px solid var(--surface);display:block}
-.palpop .duo i+i{margin-inline-start:-6px}
-.res em,.tests em,.b-res em,.log em,.qv em,.split .card em{color:var(--ink)!important}
-.mm-col.acid .mm-branch{color:var(--ink)}.mm-col.base .mm-branch{color:var(--cyan)}
-.icon-btn .i-sun{display:none}
-html.is-dark .icon-btn .i-sun{display:block}
-html.is-dark .icon-btn .i-moon{display:none}
-h1 span{color:var(--cyan)}
-.btn.pri{border-color:var(--accent)}
-.dhikr .salah{color:var(--cyan)}
-.eyebrow{color:var(--cyan)}
-.sec-ic{background:var(--surface);border:1px solid var(--line);color:var(--cyan)}
-.links a{color:var(--ink);opacity:.72;position:relative;transition:opacity .15s,color .15s}
-.links a:hover{opacity:1;background:var(--surface)}
-.links a.on{opacity:1;color:var(--cyan)}
-.links a.on::after{content:"";position:absolute;inset-inline:10px;bottom:3px;height:2px;border-radius:2px;background:var(--cyan)}
-.site-foot{border-top:1px solid var(--line);margin-top:64px;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
-.site-foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;color:var(--muted);font-size:13.5px}
-.foot-main p{margin:8px 0 0;max-width:52ch}
-.foot-links{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:flex-end}
-.foot-links a{color:var(--muted);font-weight:700;text-decoration:none}
-.foot-links a:hover{color:var(--accent)}
-.foot-copy a{color:var(--accent);font-weight:700;text-decoration:none}
-.dev{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
-@media (max-width:860px){.dev{grid-template-columns:minmax(0,1fr)}}
-.dev-card,.idea{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.dev-card p,.idea p{margin:0;color:var(--muted);max-width:62ch}
-.dev-id{display:flex;align-items:center;gap:14px}
-.avatar{width:56px;height:56px;border-radius:16px;background:var(--accent);color:var(--on);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:26px;flex:none}
-.dev-role{font-size:13px;color:var(--accent);font-weight:700}
-.dev-name{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.2}
-.dev-facts{display:flex;flex-wrap:wrap;gap:12px 32px;margin:0}
-.dev-facts dt{font-size:12px;color:var(--muted);font-weight:700}
-.dev-facts dd{margin:2px 0 0;font-weight:700}
-.skills{display:flex;flex-wrap:wrap;gap:6px}
-.skills span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
-.dev-links{display:flex;flex-wrap:wrap;gap:8px}
-.dev-links a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;transition:border-color .15s}
-.dev-links a:hover{border-color:var(--accent);color:var(--accent)}
-.dev-links a:focus-visible,.foot-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.dev-links svg{width:17px;height:17px}
-.idea{background:color-mix(in srgb,var(--accent) 12%,var(--surface));justify-content:center}
-.idea h3{font-family:var(--f-display);font-weight:800;font-size:24px;margin:0;text-wrap:balance}
-.idea .btn{align-self:flex-start}
-html[dir="rtl"] .dev-name,html[dir="rtl"] .idea h3{font-weight:700}
-.foot-copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;text-align:center}
-@media (max-width:640px){.site-foot .wrap{grid-template-columns:minmax(0,1fr)}.foot-links{justify-content:flex-start}}
-.site-foot a{color:var(--accent);font-weight:700}
-h1{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,6vw,60px);line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
-h1 span{color:var(--cyan)}
-.ar{font-family:var(--f-ar);color:var(--muted);font-size:18px;direction:rtl}
-.lede{color:var(--muted);max-width:62ch;margin:6px 0 0}
-.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:10px}
-.key b{color:var(--ink)}
-nav.jump{position:sticky;top:var(--topH,61px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-nav.jump a{flex:none;text-decoration:none;color:var(--ink);font-size:13px;font-weight:700;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
-nav.jump a.s{color:var(--on);background:var(--accent);border-color:var(--accent)}
-nav.jump a:focus-visible,.chip:focus-visible,.step:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-.index{margin:22px 0 4px}
-.index h3{font-family:var(--f-display);font-size:15px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.chip i{width:16px;height:16px;border-radius:50%;border:1px solid var(--edge);display:block}
-.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.chip small{color:var(--muted)}
-
-section.scheme{margin-top:40px}
-.scheme>h2{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,38px);margin:0;letter-spacing:-.01em}
-.scheme>p{color:var(--muted);margin:2px 0 14px}
-
-/* reagent ladder */
-.ladder{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin-bottom:8px}
-.step{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);position:relative}
-.step .gp{font-family:var(--f-display);font-weight:800;font-size:20px;color:var(--accent)}
-.step .rg{font-size:13px;font-weight:700;color:var(--amber)}
-.step .mem{font-size:13px;color:var(--muted)}
-.arrow{flex:0 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--muted);font-weight:700}
-.arrow svg{width:24px;height:12px}
-@media (max-width:720px){.ladder{flex-direction:column}.arrow{flex-basis:26px;flex-direction:row;gap:6px}.arrow svg{transform:rotate(90deg)}}
-
-.group{margin-top:30px;scroll-margin-top:calc(var(--topH,61px) + 70px)}
-.scheme{scroll-margin-top:calc(var(--topH,61px) + 70px)}
-.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-top:2px solid var(--ink);padding-top:10px;margin-bottom:12px}
-.ghead h3{font-family:var(--f-display);font-weight:800;font-size:28px;margin:0}
-.ghead .rg{font-weight:700;color:var(--amber)}
-.ghead .neg{color:var(--muted);font-size:14px}
-.ghead .note{font-size:12px;color:var(--muted);font-style:italic}
-.members{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
-.members span{font-weight:700;font-size:14px;padding:2px 9px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px}
-.ion{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.ion b{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.1}
-.ion span{color:var(--muted);font-size:14px}
-.obs{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px}
-.obs svg{flex:none;width:52px;height:auto}
-.obs svg.w2{width:104px}
-.obs .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
-.obs p{margin:0;font-weight:700}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px dashed var(--edge);color:var(--muted);margin:3px 4px 0 0}
-.ct{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-top:2px}
-.tests{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.tests li{display:flex;gap:10px;align-items:center;padding:4px 0;border-top:1px dashed var(--line);transition:opacity .2s}
-.tests li:first-child{border-top:0}
-.tests svg{flex:none;width:34px;height:auto}
-.tests svg.w2{width:68px}
-.tests .tx{min-width:0;font-size:14.5px}
-.tests .rg{color:var(--muted)}
-.tests em{font-style:normal;font-weight:700;color:var(--hit)}
-.tests small{display:block;color:var(--muted);font-style:italic;font-size:12px}
-.dimming .tests li:not(.on){opacity:.18}
-.dimming .tests li.on{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:6px}
-.dimming .card:not(:has(li.on)){opacity:.35}
-
-.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.split .card{align-items:center;text-align:center}
-.split svg{width:52px}
-
-.end{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.end span{font-family:var(--f-display);font-weight:800;font-size:22px;padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-
-@keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-8px);opacity:0}}
-@keyframes bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-22px);opacity:0}}
-@keyframes flick{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.94)}}
-.fume{animation:rise 2.4s ease-out infinite}
-.fume:nth-child(2){animation-delay:.8s}.fume:nth-child(3){animation-delay:1.6s}
-.bb{animation:bub 1.6s linear infinite}
-.flm{transform-origin:20px 84px;animation:flick 1.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.fume,.bb,.flm{animation:none}}
-.lang{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;align-self:start}
-.lang:hover{background:var(--accent);color:var(--on)}
-.lang:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-html[dir="rtl"]{--f-display:'IBM Plex Sans Arabic',system-ui,sans-serif;--f-body:'IBM Plex Sans Arabic',system-ui,sans-serif}
-html[dir="rtl"] .sec-h h2,html[dir="rtl"] .brand,html[dir="rtl"] .stats b,html[dir="rtl"] h1,html[dir="rtl"] .ghead h3,html[dir="rtl"] .scheme>h2,html[dir="rtl"] .step .gp{font-weight:700;letter-spacing:0}
-html[dir="rtl"] .ar{display:none}
-html[dir="rtl"] .step .mem{text-align:right}
-html[dir="rtl"] .arrow svg{transform:scaleX(-1)}
-html[dir="rtl"] .eyebrow,html[dir="rtl"] .index h3,html[dir="rtl"] .obs .lbl,html[dir="rtl"] .ct{letter-spacing:0}
-@media (max-width:720px){html[dir="rtl"] .arrow svg{transform:rotate(90deg)}}
-</style>
+<link rel="stylesheet" href="css/colors.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sections.css">
+<link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
 
+<!-- [SVG-DEFS] glass, shading, metal and glow used by every drawn tube (js/draw.js) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".3" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
 <linearGradient id="gShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".28" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
@@ -416,747 +49,152 @@ html[dir="rtl"] .eyebrow,html[dir="rtl"] .index h3,html[dir="rtl"] .obs .lbl,htm
 <filter id="fSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.1"/></filter>
 <filter id="fGlow" x="-80%" y="-50%" width="260%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
 </defs></svg>
-<header class="topbar" id="topbar"><span class="progress" id="progress" aria-hidden="true"></span><div class="dhikr" dir="rtl" lang="ar"><span class="salah">متنساش تصلي على النبي ﷺ</span><span class="sep" aria-hidden="true">•</span><span id="dhikr"></span></div><div class="wrap">
-  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8M13.5 4v8.5L6.3 25.2A3 3 0 0 0 8.9 29.6h14.2a3 3 0 0 0 2.6-4.4L18.5 12.5V4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.6 20.5h12.8l2 3.8a1.6 1.6 0 0 1-1.4 2.4H9a1.6 1.6 0 0 1-1.4-2.4z" fill="var(--accent)"/></svg><span data-ar="تحليل الأملاح">Salt Analysis</span></a>
-  <nav class="links" aria-label="Sections">
-    <a href="#map" data-ar="الخريطة">Map</a><a href="#bench" data-ar="جرّب بنفسك">Experiments</a><a href="#lab" data-ar="التعرّف الموجّه">Guided</a><a href="#acid" data-ar="الشقوق الحامضية">Acidic</a><a href="#base" data-ar="الشقوق القاعدية">Basic</a><a href="#quiz" data-ar="اختبر نفسك">Quiz</a><a href="#dev" data-ar="المطور">Developer</a>
-  </nav>
-  <div class="tools">
-    <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <button class="lang" id="lang" type="button" lang="ar">عربي</button>
-  </div>
-</div></header>
 
-<div class="wrap" id="top">
+<!-- [TOPBAR] -->
+<header class="topbar" id="topbar">
+  <span class="progress" id="progress" aria-hidden="true"></span>
+  <!-- [DHIKR] the reminder line; the rotating list is in js/text.js -->
+  <div class="dhikr" dir="rtl" lang="ar"><span class="salah">متنساش تصلي على النبي ﷺ</span><span class="sep" aria-hidden="true">•</span><span id="dhikr"></span></div>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8M13.5 4v8.5L6.3 25.2A3 3 0 0 0 8.9 29.6h14.2a3 3 0 0 0 2.6-4.4L18.5 12.5V4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.6 20.5h12.8l2 3.8a1.6 1.6 0 0 1-1.4 2.4H9a1.6 1.6 0 0 1-1.4-2.4z" fill="var(--cyan)"/></svg><span data-ar="تحليل الأملاح">Salt Analysis</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#map" data-ar="الخريطة">Map</a><a href="#lab" data-ar="المعمل">Lab</a><a href="#tests" data-ar="الكشوف">Tests</a><a href="#study" data-ar="المذاكرة">Study</a><a href="#course" data-ar="المنهج">Course</a><a href="#dev" data-ar="المطور">Developer</a>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" type="button" data-act="settings" aria-label="Settings" data-ar-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5"/></svg></button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="lang" id="lang" type="button" lang="ar">عربي</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+<!-- [HERO] -->
 <section class="hero">
   <div>
     <div class="eyebrow" data-ar="التحليل الكيفي غير العضوي">Qualitative inorganic analysis</div>
     <h1 data-ar="التحليل <span>الكيفي للأملاح</span>">Salt Analysis <span>Bench</span></h1>
-    <div class="ar">الكشف عن الشقوق الحامضية والقاعدية</div>
-    <p class="lede" data-ar="تعرّف على أي شق حامضي أو قاعدي خطوة بخطوة. كل كشف تأكيدي مرسوم كما يظهر في الأنبوبة أو اللهب داخل المعمل.">Identify any acidic or basic radical step by step. Every confirmatory test is drawn as the tube, fumes or flame you see on the bench.</p>
-    <div class="cta"><a class="btn pri" href="#bench" data-ar="ابدأ التجارب">Run experiments</a><a class="btn alt" href="#tests" data-ar="تصفّح الكشوف">Browse all tests</a></div>
+    <p class="lede" data-ar="تعرّف على أي شق حامضي أو قاعدي خطوة بخطوة. كل كشف مرسوم كما يظهر في الأنبوبة أو اللهب داخل المعمل.">Identify any acidic or basic radical step by step. Every test is drawn as the tube, fumes or flame you see on the bench.</p>
+    <div class="cta"><a class="btn pri" href="#lab" data-ar="ابدأ التجارب">Run experiments</a><a class="btn" href="#tests" data-ar="تصفّح الكشوف">Browse the tests</a></div>
     <div class="stats" id="stats"></div>
   </div>
   <div class="rack" id="rack" aria-hidden="true"></div>
 </section>
 
+<!-- [MAP] js/map.js -->
 <section class="sec" id="map">
-  <div class="sec-h"><div><div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="5" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v4M12 11.5 6.2 16M12 11.5l5.8 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div><h2 data-ar="خريطة التحليل الكاملة">The whole scheme at a glance</h2><p data-ar="كل المجموعات والشقوق في خريطة واحدة. اضغط على أي شق للانتقال إلى كشوفه.">Every group and radical on one map. Tap any radical to jump to its tests.</p></div></div>
+  <div class="sec-h"><div>
+    <div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="5" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v4M12 11.5 6.2 16M12 11.5l5.8 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+    <h2 data-ar="خريطة التحليل كاملة">The whole scheme on one map</h2>
+    <p data-ar="من الملح للمجموعة للشق. اضغط على أي شق يفتحلك كشوفه.">From the salt to the group to the radical. Tap any radical to open its tests.</p>
+  </div></div>
   <div class="mm" id="mm"></div>
 </section>
 
-<section class="sec" id="bench">
-  <div class="sec-h"><div><div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 15h10l1.6 3a1 1 0 0 1-.9 1.5H6.3a1 1 0 0 1-.9-1.5z" fill="currentColor" opacity=".45"/><circle cx="17.5" cy="5" r="1.6" fill="currentColor"/></svg></div><h2 data-ar="جرّب بنفسك">Run the experiments</h2><p data-ar="تحصل على عينة مجهولة. اختر الكواشف من الرف، وشاهد ما يحدث في الأنبوبة، وسجّل النتائج، ثم حدّد الشق.">You get an unknown sample. Pick reagents from the shelf, watch what happens in the tube, record it, then name the radical.</p></div><div class="score" id="bScore"></div></div>
-  <div id="benchBox"></div>
-</section>
-
+<!-- [LAB] js/lab.js -->
 <section class="sec" id="lab">
-  <div class="sec-h"><div><div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="19" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 5h7a3.5 3.5 0 0 1 0 7H10a3.5 3.5 0 0 0 0 7h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/></svg></div><h2 data-ar="التعرّف الموجّه">Guided identification</h2><p data-ar="أجب بحسب ما تراه في الأنبوبة، وسيقودك المعمل عبر كواشف المجموعات حتى الشق والكشوف التأكيدية المناسبة.">Answer with what you see in the tube. The lab walks you through the group reagents to the radical and its confirmatory tests.</p></div></div>
-  <div class="panel" id="labBox" aria-live="polite"></div>
+  <div class="sec-h"><div>
+    <div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 15h10l1.6 3a1 1 0 0 1-.9 1.5H6.3a1 1 0 0 1-.9-1.5z" fill="currentColor" opacity=".45"/></svg></div>
+    <h2 data-ar="المعمل: جرّب بنفسك">The lab: try it yourself</h2>
+    <p data-ar="عندك عينة مجهولة. ضيف كواشف من الرف، شوف اللي بيحصل، وبعدين حدّد الشق. لو احتجت مساعدة دوس «تلميح».">You get an unknown sample. Add reagents from the shelf, watch what happens, then name the radical. Stuck? Tap "Hint".</p>
+  </div><div class="score" id="labScore"></div></div>
+  <div id="labBox"></div>
 </section>
 
+<!-- [TESTS] js/tests.js -->
 <section class="sec" id="tests">
-  <div class="sec-h"><div><div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h2 data-ar="دليل الكشوف">Test reference</h2><p data-ar="ابحث باسم الشق أو الكاشف أو النتيجة، أو اختر لونًا لعرض كل الكشوف التي تعطيه.">Search by radical, reagent or result, or pick a colour to highlight every test that gives it.</p></div></div>
-  <div class="toolbar"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" aria-label="Search tests" placeholder="Search: Fe3+, KI, brown ring…" data-ph-ar="ابحث: Fe3+، KI، حلقة بنية…"></label></div>
-  <div class="key" data-ar="<span><b>C.T.</b> كشف تأكيدي</span><span><b>ppt</b> راسب</span><span><b>gp</b> مجموعة</span><span><b dir='ltr'>+ve / −ve</b> تفاعل موجب / سالب</span>"><span><b>C.T.</b> confirmatory test</span><span><b>ppt</b> precipitate</span><span><b>gp</b> group</span><span><b>+ve / −ve</b> reaction seen / not seen</span></div>
-  <div class="index"><h3 data-ar="ابحث باللون">Find by colour</h3><div class="chips" id="chips"></div></div>
-</section>
-<div class="ref">
-  <nav class="jump" id="jump" aria-label="Groups"></nav>
-  <p class="empty" id="empty" hidden data-ar="لا توجد كشوف مطابقة للبحث.">No tests match your search.</p>
-  <main id="main"></main>
-</div>
-
-<section class="sec" id="quiz">
-  <div class="sec-h"><div><div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-4 4v-4H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8.2a2 2 0 1 1 2.6 1.9c-.6.2-.6.6-.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="13.6" r="1" fill="currentColor"/></svg></div><h2 data-ar="اختبر نفسك">Test yourself</h2><p data-ar="انظر إلى النتيجة واختر الشق الذي يعطيها.">Look at the result and pick the radical that gives it.</p></div><div class="score" id="score"></div></div>
-  <div class="panel" id="quizBox" aria-live="polite"></div>
+  <div class="sec-h"><div>
+    <div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <h2 data-ar="دليل الكشوف">Test guide</h2>
+    <p data-ar="اختار حامضي أو قاعدي، وبعدين المجموعة. أو ابحث بالاسم أو الكاشف أو لون النتيجة.">Pick acidic or basic, then a group. Or search by name, reagent or result colour.</p>
+  </div></div>
+  <div class="t-bar" id="tBar"></div>
+  <div class="t-list" id="tList"></div>
+  <p class="glossary" data-ar="<span><b>C.T.</b> كشف تأكيدي</span><span><b>ppt</b> راسب</span><span><b>gp</b> مجموعة</span><span><b dir='ltr'>+ve / −ve</b> تفاعل موجب / سالب</span>"><span><b>C.T.</b> confirmatory test</span><span><b>ppt</b> precipitate</span><span><b>gp</b> group</span><span><b>+ve / −ve</b> reaction seen / not seen</span></p>
 </section>
 
+<!-- [STUDY] js/study.js — exam, quiz, flashcards, mistakes, pairs, progress, today, revision sheet, glossary -->
+<section class="sec" id="study">
+  <div class="sec-h"><div>
+    <div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5 12 3l9 3.5-9 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 8v5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3V8M21 6.5V12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <h2 data-ar="المذاكرة">Study</h2>
+    <p data-ar="امتحان عملي بالوقت، كويز، كروت مراجعة، أخطاءك، وملخص ليلة الامتحان. تقدمك بيتحفظ على جهازك.">A timed practical exam, quizzes, flashcards, your mistakes and a revision sheet. Your progress is saved on this device.</p>
+  </div><div class="score" id="studyScore"></div></div>
+  <div id="studyBox"></div>
+</section>
+
+<!-- [COURSE] js/course.js — chapters 1, 2 and 5 of the course book -->
+<section class="sec" id="course">
+  <div class="sec-h"><div>
+    <div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 21a2 2 0 0 1 2-2h13M9 7h6M9 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <h2 data-ar="باقي المنهج">The rest of the course</h2>
+    <p data-ar="الفصول اللي مش في الخريطة: الأمان في المعمل، القياسات بحاسباتها، وفصل مخاليط الكاتيونات خطوة بخطوة.">The chapters outside the map: lab safety, measurements with calculators, and separating mixtures of cations step by step.</p>
+  </div></div>
+  <div id="courseBox"></div>
+</section>
+
+<!-- [DEV] about the developer — required on every site (details from Morfi's CLAUDE.md) -->
 <section class="sec" id="dev">
-  <div class="sec-h"><div><div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h2 data-ar="تعرّف على المطور">Meet the developer</h2><p data-ar="الشخص اللي ورا الموقع ده، وطرق التواصل.">The person behind this site, and how to reach him.</p></div></div>
+  <div class="sec-h"><div>
+    <div class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <h2 data-ar="تعرّف على المطور">Meet the developer</h2>
+    <p data-ar="الشخص اللي ورا الموقع ده، وطرق التواصل.">The person behind this site, and how to reach him.</p>
+  </div></div>
   <div class="dev">
     <div class="dev-card">
-      <div class="dev-id"><div class="avatar" aria-hidden="true">M</div><div><div class="dev-role" data-ar="موشن ديزاينر ومونتير فريلانسر">Freelance motion designer &amp; video editor</div><div class="dev-name" data-ar="عصام · Morfi">Essam · Morfi</div></div></div>
-      <p data-ar="أنا عصام، أعمل باسم Morfi وبراند Morphine. موشن ديزاينر ومونتير فريلانسر من مصر، بخبرة تقارب سنتين في الموشن جرافيك التجاري والإعلانات وشغل العملاء.">I'm Essam, working as Morfi under the Morphine brand. A freelance motion designer and video editor from Egypt, with about two years of commercial motion graphics, ads and client work.</p>
-      <dl class="dev-facts"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></svg><dt data-ar="البراند">Brand</dt><dd>Morphine</dd></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/></svg><dt data-ar="الموقع">Location</dt><dd data-ar="مصر">Egypt</dd></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><dt data-ar="الخبرة">Experience</dt><dd data-ar="حوالي سنتين">About two years</dd></div></dl>
-      <div class="skills"><span><i class="tile" style="--t:#cf96fd;--b:#1f0040">Ae</i>After Effects</span><span><i class="tile" style="--t:#9999ff;--b:#00005b">Pr</i>Premiere Pro</span><span><i class="tile" style="--t:#31a8ff;--b:#001e36">Ps</i>Photoshop</span><span><i class="tile" style="--t:#ffffff;--b:#00a8c8">Ca</i>Canva</span></div>
+      <div class="dev-id"><div class="avatar" aria-hidden="true">M</div><div>
+        <div class="dev-role" data-ar="موشن ديزاينر · مونتير · مطور ويب">Motion designer · Video editor · Web developer</div>
+        <div class="dev-name">Morfi</div></div></div>
+      <p data-ar="أنا Morfi (براند Morphine) من مصر. موشن ديزاينر ومونتير بخبرة 3 سنين، ومصمم ومطور مواقع بخبرة حوالي سنة. بعمل مواقع تفاعلية وحية زي الموقع ده.">I'm Morfi (Morphine brand) from Egypt: a motion designer and video editor with 3 years of experience, and a web designer and developer for about a year. I build lively, interactive sites like this one.</p>
+      <dl class="dev-facts">
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></svg><dt data-ar="البراند">Brand</dt><dd>Morphine</dd></div>
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H5zM8 20h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><dt data-ar="موشن ومونتاج">Motion &amp; video</dt><dd data-ar="3 سنين">3 years</dd></div>
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><dt data-ar="تطوير ويب">Web</dt><dd data-ar="حوالي سنة">About 1 year</dd></div>
+      </dl>
+      <div class="skills"><span><i class="tile" style="--t:#cf96fd;--b:#1f0040">Ae</i>After Effects</span><span><i class="tile" style="--t:#9999ff;--b:#00005b">Pr</i>Premiere Pro</span><span><i class="tile" style="--t:#31a8ff;--b:#001e36">Ps</i>Photoshop</span><span><i class="tile" style="--t:#fff;--b:#e34c26">&lt;/&gt;</i>HTML · CSS · JS</span></div>
       <div class="dev-links">
-        <a href="https://morfi28i.github.io/portfolio/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-ar="البورتفوليو">Portfolio</span></a>
-        <a href="https://instagram.com/Morfi.28i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg><span data-ar="إنستجرام">Instagram</span></a>
-        <a href="https://wa.me/201009088676"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.6-2.6l.8-1-1-2z" fill="currentColor"/></svg><span data-ar="واتساب">WhatsApp</span></a>
-        <a href="mailto:sdyqs0437@gmail.com" dir="ltr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>sdyqs0437@gmail.com</span></a>
+        <a href="https://morfi28i.github.io/portfolio/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-ar="البورتفوليو">Portfolio</span></a>
+        <a href="https://wa.me/201127402410" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.6-2.6l.8-1-1-2z" fill="currentColor"/></svg><span data-ar="واتساب">WhatsApp</span></a>
+        <a href="https://instagram.com/morfi.28i" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg><span data-ar="إنستجرام">Instagram</span></a>
+        <a href="https://www.youtube.com/@Morfi.28" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg><span data-ar="يوتيوب">YouTube</span></a>
+        <a href="https://facebook.com/morfi.28i" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-ar="فيسبوك">Facebook</span></a>
       </div>
     </div>
-    <div class="idea">
+    <div class="dev-card idea">
       <div class="eyebrow" data-ar="صُنع بعناية للطلاب">Made with care for students</div>
       <h3 data-ar="عندك فكرة تفيد الطلاب؟">Got an idea that would help students?</h3>
-      <p data-ar="الموقع مازال تحت التطوير، وبيكبر باقتراحاتكم. لإضافة أفكار تزيد النفع للجميع، ابعت فكرتك لـ Morfi.">The site is still growing, and it grows with your suggestions. Send your idea to Morfi.</p>
-      <a class="btn pri" href="https://wa.me/201009088676" data-ar="تواصل مع المطور">Contact the developer</a>
+      <p data-ar="الموقع لسه بيكبر باقتراحاتكم. ابعت فكرتك لـ Morfi.">The site keeps growing with your suggestions. Send your idea to Morfi.</p>
+      <a class="btn pri" href="https://wa.me/201127402410" target="_blank" rel="noopener" data-ar="تواصل مع المطور">Contact the developer</a>
     </div>
   </div>
 </section>
-</div>
 
+</main>
+
+<!-- [FOOTER] credit + rights — required on every site -->
 <footer class="site-foot"><div class="wrap">
   <div class="foot-main">
-    <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8M13.5 4v8.5L6.3 25.2A3 3 0 0 0 8.9 29.6h14.2a3 3 0 0 0 2.6-4.4L18.5 12.5V4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.6 20.5h12.8l2 3.8a1.6 1.6 0 0 1-1.4 2.4H9a1.6 1.6 0 0 1-1.4-2.4z" fill="var(--accent)"/></svg><span data-ar="تحليل الأملاح">Salt Analysis</span></a>
-    <p data-ar="صُنع بعناية للطلاب. منقول من مذكرات دراسية مكتوبة بخط اليد، والعناصر المكتوبة بخط مائل كانت غير واضحة في الأصل.">Made with care for students. Transcribed from handwritten study notes; items in italics were unclear in the original.</p>
+    <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8M13.5 4v8.5L6.3 25.2A3 3 0 0 0 8.9 29.6h14.2a3 3 0 0 0 2.6-4.4L18.5 12.5V4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.6 20.5h12.8l2 3.8a1.6 1.6 0 0 1-1.4 2.4H9a1.6 1.6 0 0 1-1.4-2.4z" fill="var(--cyan)"/></svg><span data-ar="تحليل الأملاح">Salt Analysis</span></a>
+    <p data-ar="صُنع بعناية للطلاب. منقول من مذكرات دراسية مكتوبة بخط اليد، والكلام المائل كان مش واضح في الأصل.">Made with care for students. Transcribed from handwritten study notes; italic items were unclear in the original.</p>
   </div>
   <nav class="foot-links" aria-label="Footer">
-    <a href="#bench" data-ar="جرّب بنفسك">Experiments</a><a href="#tests" data-ar="دليل الكشوف">Test reference</a><a href="#quiz" data-ar="اختبر نفسك">Quiz</a><a href="#dev" data-ar="عن المطور">About the developer</a>
+    <a href="#lab" data-ar="المعمل">Lab</a><a href="#tests" data-ar="الكشوف">Tests</a><a href="#study" data-ar="المذاكرة">Study</a><a href="#course" data-ar="المنهج">Course</a><a href="#dev" data-ar="عن المطور">About the developer</a><button class="linklike" type="button" data-act="qr" data-ar="شارك الموقع">Share the site</button>
   </nav>
-  <div class="foot-copy"><span data-ar="© <span class='yr'></span> Salt Analysis · تصميم وتطوير <a href='#dev'>Morfi</a> · جميع الحقوق محفوظة">© <span class="yr"></span> Salt Analysis · Designed &amp; developed by <a href="#dev">Morfi</a> · All rights reserved</span></div>
+  <div class="foot-copy"><span data-ar="© <span class='yr'></span> تحليل الأملاح · تصميم وتطوير <a href='https://morfi28i.github.io/portfolio/' target='_blank' rel='noopener'>Morfi</a> · جميع الحقوق محفوظة">© <span class="yr"></span> Salt Analysis · Designed &amp; developed by <a href="https://morfi28i.github.io/portfolio/" target="_blank" rel="noopener">Morfi</a> · All rights reserved</span></div>
 </div></footer>
 
-<script>
-const C={
- W:['#f8f8f4','white'],YW:['#f3e9b0','yellowish white'],Y:['#ffcf1a','yellow'],PB:['#d4a46a','pale brown'],
- BR:['#8a4f1d','brown'],BF:['#e2bf8a','buff'],RB:['#a2401f','red-brown'],RBr:['#b5531c','reddish brown'],
- BB:['#3a2618','brownish black'],O:['#ff8c1a','orange'],OR:['#ff5a1f','orange-red'],R:['#e8302a','red'],
- BL:['#a3001b','blood red'],G:['#22b34a','green'],DG:['#6e8a2e','dirty green'],LB:['#7fcfff','pale blue'],
- B:['#2f6bff','blue'],V:['#8f3dff','violet'],P:['#9b1fd6','purple'],K:['#141414','black'],GR:['#9a9da3','grey'],
- CL:[null,'colourless'],BRK:['#ff5a1f','brick red flame'],CR:['#e5143f','crimson flame'],AG:['#8fdc3c','apple green flame']
-};
-const P=c=>({t:'ppt',c}),S=c=>({t:'sol',c}),N={t:'none'},R=c=>({t:'ring',c}),F=c=>({t:'flame',c}),
- X=(a,b,la='',lb='')=>({t:'change',a,b,la,lb}),G=(gas,o={})=>({t:'tube',gas,solid:true,...o});
-
-// formula helper: digits after an element or ")" become subscripts, {2-} becomes a charge
-const fx=s=>tr(s).replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>').replace(/\{([^}]*)\}/g,(m,c)=>'<sup>'+c.replace('-','−')+'</sup>');
-
-/* ---------- Arabic ---------- */
-let AR=false;
-const CAR={W:'أبيض',YW:'أبيض مصفر',Y:'أصفر',PB:'بني باهت',BR:'بني',BF:'بني فاتح',RB:'أحمر بني',RBr:'بني محمر',BB:'أسود مائل للبني',
- O:'برتقالي',OR:'أحمر برتقالي',R:'أحمر',BL:'أحمر دموي',G:'أخضر',DG:'أخضر داكن',LB:'أزرق باهت',B:'أزرق',V:'بنفسجي',P:'بنفسجي (برمنجنات)',
- K:'أسود',GR:'رمادي',CL:'عديم اللون',BRK:'لهب أحمر طوبي',CR:'لهب أحمر قرمزي',AG:'لهب أخضر تفاحي'};
-const LBL={cold:'على البارد',heat:'بالتسخين',boil:'بالغليان',after:'بعد الإضافة',first:'في البداية',later:'لاحقًا','in air':'في الهواء',
- ring:'الحلقة',shaken:'بعد الرج','more Sn²⁺':'بزيادة Sn²⁺','+ HCl':'+ HCl'};
-const PH=[
- ['Strong effervescence','فوران شديد'],['colourless gas with bad smell','غاز عديم اللون كريه الرائحة'],['colourless gas with pungent odour','غاز عديم اللون نفاذ الرائحة'],
- ['colourless gas','غاز عديم اللون'],['rotten egg smell','رائحة البيض الفاسد'],['pungent','نفاذ الرائحة'],['yellowish white S ppt only with','راسب كبريت أبيض مصفر مع'],
- ['No ppt in cold, white ppt on heating','لا يتكون راسب على البارد، ويتكون راسب أبيض بالتسخين'],['Brown fumes','أبخرة بنية'],
- ['Brown ring formed at the interface of the two layers','تتكون حلقة بنية عند السطح الفاصل بين الطبقتين'],['Brown ring test:','كشف الحلقة البنية:'],['Brown ring','حلقة بنية'],
- ['Pale brown fumes','أبخرة بنية باهتة'],['Pale brown','بني باهت'],['Purple colour of permanganate disappears','يزول اللون البنفسجي للبرمنجنات'],
- ['Permanganate colour disappears','يزول لون البرمنجنات'],['Colour disappears','يزول اللون'],['(confirms','(تأكيد'],['Black ppt','راسب أسود'],
- ['Yellowish white ppt','راسب أبيض مصفر'],['White ppt turns black on boiling','راسب أبيض يسود بالغليان'],['white clouds with','سحب بيضاء مع'],
- ['soluble in ammonia','يذوب في محلول النشادر'],['Reddish fumes; solution turns orange/red','أبخرة حمراء، ويتلون المحلول بالبرتقالي/الأحمر'],
- ['Violet fumes with black or brown ppt','أبخرة بنفسجية مع راسب أسود أو بني'],['Yellow ppt','راسب أصفر'],['The brown ring disappears on shaking','تختفي الحلقة البنية عند الرج'],
- ['Shake the tube','رج الأنبوبة'],['Red brown ppt','راسب أحمر بني'],['Red-brown ppt','راسب أحمر بني'],['Yellow turns to grey ppt','راسب أصفر يتحول إلى الرمادي'],
- ['Pale blue ppt','راسب أزرق باهت'],['white ppt turns to black','راسب أبيض يتحول إلى الأسود'],['Red ppt','راسب أحمر'],['Brownish black ppt','راسب أسود مائل للبني'],
- ['(or orange-red)','(أو أحمر برتقالي)'],['Brown ppt','راسب بني'],['White ppt turns grey with more','راسب أبيض يتحول إلى الرمادي بزيادة'],['No ppt','لا يتكون راسب'],
- ['White gelatinous ppt','راسب أبيض جيلاتيني'],['Orange ppt','راسب برتقالي'],['listed in the group','مدرج ضمن المجموعة'],['No tests written in the notes.','لا توجد كشوف مدونة في المذكرات.'],
- ['is yellow','لونه أصفر'],['Greenish green ppt','راسب أخضر'],['Green ppt','راسب أخضر'],['Dirty green ppt','راسب أخضر داكن'],['Reddish brown ppt','راسب بني محمر'],
- ['Blood red colouration','لون أحمر دموي'],['White ppt turns brown in air','راسب أبيض يتحول إلى البني في الهواء'],['Buff ppt','راسب بني فاتح (buff)'],
- ['Violet permanganate colour appears','يظهر اللون البنفسجي للبرمنجنات'],['Blue colour','لون أزرق'],['No reaction','لا يحدث تفاعل'],['handwriting unclear','الخط غير واضح في الأصل'],
- ['White carbonate ppt','راسب كربونات أبيض'],['insoluble in acetic acid','لا يذوب في حمض الأسيتيك'],['soluble in acetic acid','يذوب في حمض الأسيتيك'],
- ['Flame test','كشف اللهب'],['Brick red','أحمر طوبي'],['Crimson red','أحمر قرمزي'],['Apple green','أخضر تفاحي'],['Green','أخضر'],
- ['ppt dissolves','يذوب الراسب'],['ppt stays (insoluble)','يبقى الراسب (لا يذوب)'],['white ppt of one of','راسب أبيض لأحد الشقوق'],['White ppt','راسب أبيض'],['white ppt','راسب أبيض'],
- ['Unknown solid','الملح الصلب'],['salt soln.','محلول الملح'],['(thiocyanate)','(ثيوسيانات)'],['What is left','الشقوق المتبقية'],['No group reagent','لا يوجد كاشف للمجموعة'],
- ['+ve coloured sulphide','+ve راسب كبريتيد ملون'],['+ve hydroxide ppt','+ve راسب هيدروكسيد'],['+ve sulphide ppt','+ve راسب كبريتيد'],
- ['; −ve here means no acid radical','؛ ‎−ve يعني عدم وجود شق حامضي'],['written "gp VI" in the original','مكتوبة «gp VI» في الأصل'],
- ['bicarbonate','بيكربونات'],['carbonate','كربونات'],['Shake','رج']
-].sort((a,b)=>b[0].length-a[0].length);
-const NAME={'Carbonate / Bicarbonate':'كربونات / بيكربونات',Nitrite:'نيتريت',Sulphide:'كبريتيد','Sulphite / Thiosulphate':'كبريتيت / ثيوكبريتات',
- Chloride:'كلوريد',Bromide:'بروميد',Iodide:'يوديد',Nitrate:'نترات',Phosphate:'فوسفات',Borate:'بورات',Sulphate:'كبريتات',Lead:'رصاص',Silver:'فضة',
- Mercurous:'زئبق (I)',  'Copper / Cupric':'نحاس (II)',Mercuric:'زئبق (II)',Bismuth:'بزموت',Cadmium:'كادميوم',Stannous:'قصدير (II)',Stannic:'قصدير (IV)',
- Antimony:'أنتيمون',Arsenic:'زرنيخ',Aluminium:'ألومنيوم',Chromium:'كروم',Ferrous:'حديد (II)',Ferric:'حديد (III)',Zinc:'خارصين',Manganese:'منجنيز',
- Cobalt:'كوبالت',Nickel:'نيكل',Calcium:'كالسيوم',Strontium:'سترونشيوم',Barium:'باريوم'};
-const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const PHR=PH.map(([e,a])=>[new RegExp(esc(e),'gi'),a]);
-function tr(s){
-  if(!AR) return s;
-  if(NAME[s]) return NAME[s];
-  if(s in LBL) return LBL[s];
-  for(const [re,a] of PHR) s=s.replace(re,a);
-  return s.replace(/(\S+) soln\./gi,'محلول $1').replace(/\bdil\. (\S+)/gi,'$1 المخفف').replace(/\bconc\. (\S+)/gi,'$1 المركز')
-   .replace(/\bacidified (\S+)/gi,'$1 المحمض').replace(/\bpurple (\S+)/gi,'$1 البنفسجي').replace(/\bgp\b/g,'المجموعة')
-   .replace(/\bor\b/g,'أو').replace(/\bthen\b/gi,'ثم').replace(/→/g,'←').replace(/⇒/g,'⇐').replace(/,/g,'،').replace(/‎?([+−]ve)/g,'<bdi dir="ltr">$1</bdi>');
-}
-const U={en:{acid:'Acidic radicals',acidP:'Start with the solid. Each acid releases a different gas; the group reagent that reacts tells you where to look.',
-  base:'Basic radicals',baseP:'Start with the salt solution. Each group reagent removes one group as a precipitate; the filtrate goes to the next.',
-  obs:'Observation',ct:'Confirmatory tests',s1:'Step 1',s2:'Step 2 · add dil. HCl to the white ppt',jA:'Acidic',jB:'Basic',neg:'−ve',btn:'عربي'},
- ar:{acid:'الشقوق الحامضية',acidP:'ابدأ بالملح الصلب. كل حمض يطلق غازًا مميزًا، والكاشف الذي يعطي تفاعلًا يحدد المجموعة.',
-  base:'الشقوق القاعدية',baseP:'ابدأ بمحلول الملح. كل كاشف مجموعة يرسب مجموعة واحدة، وينقل الراشح إلى المجموعة التالية.',
-  obs:'الملاحظة',ct:'الكشوف التأكيدية',s1:'الخطوة 1',s2:'الخطوة 2 · أضف HCl المخفف إلى الراسب الأبيض',jA:'الحامضية',jB:'القاعدية',neg:'−ve',btn:'English'}};
-const u=k=>U[AR?'ar':'en'][k];
-
-let uid=0;
-// realistic glassware: shaded liquid, meniscus, grainy precipitate, soft gas, glass shine and a shadow
-const BODY='M13.2 PY H26.8 V84 A6.8 6.8 0 0 1 13.2 84 Z';
-const bodyFrom=y=>BODY.replace('PY',y);
-function tubeG(v,x=0){
-  let s=`<g transform="translate(${x} 0)"><ellipse cx="20" cy="95.5" rx="9.5" ry="2" fill="#000" opacity=".22"/>`;
-  if(v.gas){
-    const col=C[v.gas][0];
-    s+=col?`<g class="gasg" fill="none" stroke-linecap="round" stroke="${col}" stroke-width="4.2" opacity=".75" filter="url(#fSoft)"><path class="fume" d="M15 26q-4-5 0-10t0-10"/><path class="fume" d="M20 26q4-5 0-10t0-10"/><path class="fume" d="M25 26q-4-5 0-10t0-10"/></g>`
-          :`<g class="gasg" fill="none" stroke-linecap="round" stroke="var(--glass)" stroke-width="2.6" opacity=".45" filter="url(#fSoft)"><path class="fume" d="M15 26q-4-5 0-10t0-10"/><path class="fume" d="M20 26q4-5 0-10t0-10"/><path class="fume" d="M25 26q-4-5 0-10t0-10"/></g>`;
-  }
-  if(v.cloud) s+=`<g class="gasg" fill="#fff" opacity=".85" filter="url(#fSoft)"><circle cx="13" cy="15" r="6"/><circle cx="22" cy="10" r="8"/><circle cx="29" cy="17" r="6"/><circle cx="20" cy="19" r="6"/></g><text x="20" y="5" font-size="6" text-anchor="middle" fill="var(--muted)" font-family="sans-serif">NH₃</text>`;
-  const liq=v.t==='sol'&&C[v.c][0]?C[v.c][0]:'var(--liq)';
-  const top=v.t==='ring'?52:54;
-  s+=`<g class="liq"><path d="${bodyFrom(top)}" fill="${v.t==='sol'&&C[v.c][0]?C[v.c][0]:'#cfe9ff'}" opacity="${v.t==='sol'?'.92':'.32'}"/>`;
-  if(v.t==='ring') s+=`<path d="${bodyFrom(68)}" fill="#000" opacity=".12"/><g class="ringb"><rect x="13.2" y="63.5" width="13.6" height="7" fill="${C[v.c][0]}"/><rect x="13.2" y="63.5" width="13.6" height="7" fill="url(#gShade)"/></g>`;
-  s+=`<path d="${bodyFrom(top)}" fill="url(#gShade)"/><ellipse cx="20" cy="${top}" rx="6.8" ry="1.3" fill="#fff" opacity=".28"/></g>`;
-  if(v.solid) s+=`<g><path d="M13.2 80Q20 77 26.8 80V84A6.8 6.8 0 0 1 13.2 84Z" fill="var(--salt)"/><path d="M13.2 80Q20 77 26.8 80V84A6.8 6.8 0 0 1 13.2 84Z" fill="url(#gShade)"/><g fill="#fff" opacity=".35"><circle cx="16" cy="83" r=".6"/><circle cx="21" cy="81.5" r=".5"/><circle cx="24" cy="85" r=".6"/></g></g>`;
-  if(v.t==='ppt'||v.ppt){
-    const c=C[v.c||v.ppt][0];
-    s+=`<g class="ppt"><path d="M13.2 72.5Q16 70 20 71.5T26.8 71.5V84A6.8 6.8 0 0 1 13.2 84Z" fill="${c}"/><path d="M13.2 72.5Q16 70 20 71.5T26.8 71.5V84A6.8 6.8 0 0 1 13.2 84Z" fill="url(#gShade)"/><g fill="#000" opacity=".18"><circle cx="16" cy="80" r=".7"/><circle cx="22" cy="78" r=".6"/><circle cx="19" cy="83" r=".7"/><circle cx="24.5" cy="81.5" r=".5"/></g><g fill="#fff" opacity=".3"><circle cx="17.5" cy="77.5" r=".5"/><circle cx="23" cy="83" r=".5"/></g></g>
-       <g class="pp" fill="${c}"><circle cx="16.5" cy="71" r="1"/><circle cx="23" cy="68" r=".9"/><circle cx="19.5" cy="63" r=".8"/><circle cx="21.5" cy="72.5" r=".7"/></g>`;
-  }
-  if(v.fizz) s+=`<g fill="none" stroke="#fff" stroke-width=".8" opacity=".8"><circle class="bb" cx="16" cy="78" r="1.4"/><circle class="bb" cx="22" cy="80" r="1.1" style="animation-delay:.5s"/><circle class="bb" cx="19" cy="74" r="1.6" style="animation-delay:1s"/><circle class="bb" cx="24" cy="76" r="1" style="animation-delay:1.3s"/></g>`;
-  s+=`<circle class="dropx" cx="20" cy="20" r="2.2" fill="var(--amber)"/>`;
-  s+=`<path d="M12 28V84A8 8 0 0 0 28 84V28" fill="url(#gGlass)" stroke="var(--glass)" stroke-width="1.5"/><ellipse cx="20" cy="28" rx="9" ry="1.9" fill="none" stroke="var(--glass)" stroke-width="1.5"/><path d="M14.6 33V82" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/><path d="M25.6 36V70" stroke="#fff" stroke-width=".8" opacity=".25" stroke-linecap="round"/>`;
-  return s+'</g>';
-}
-function flameG(c,x=0){
-  const col=C[c]&&C[c][0]?C[c][0]:'#7fb2ff', d='M20 16C31 37 35 55 29 71C26 80 14 80 11 71C5 55 10 39 20 16Z';
-  return `<g transform="translate(${x} 0)"><ellipse cx="20" cy="98" rx="11" ry="1.8" fill="#000" opacity=".22"/>
-   <g class="flm"><path d="${d}" fill="${col}" opacity=".55" filter="url(#fGlow)"/><path d="${d}" fill="${col}"/><path d="${d}" fill="url(#gCore)"/><path d="M20 50C24 58 25 66 22.5 73C21 76.5 19 76.5 17.5 73C15 66 16 58 20 50Z" fill="#9cc3ff" opacity=".55"/></g>
-   <rect x="15.5" y="78" width="9" height="17" rx="1.5" fill="url(#gMetal)"/><rect x="14.5" y="77" width="11" height="2.4" rx="1" fill="url(#gMetal)"/><rect x="10" y="93.5" width="20" height="4" rx="1.5" fill="url(#gMetal)"/></g>`;
-}
-function draw(v){
-  if(v.t==='change'){
-    const one=(w,x)=>w.t==='flame'?flameG(w.c,x):tubeG(w,x);
-    // Arabic reads right to left, so the "before" tube moves to the right and the arrow flips
-    const [L,Rt,ll,lr,arr]=AR?[v.b,v.a,tr(v.lb),tr(v.la),'M56 58H42m5-4-5 4 5 4']:[v.a,v.b,v.la,v.lb,'M40 58h14m-5-4 5 4-5 4'];
-    return `<svg class="w2 rx" viewBox="0 0 96 108" aria-hidden="true">${one(L,0)}<path d="${arr}" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/><g class="t2">${one(Rt,56)}</g><g font-size="8" fill="var(--muted)" text-anchor="middle" font-family="sans-serif"><text x="20" y="106">${ll}</text><text x="76" y="106">${lr}</text></g></svg>`;
-  }
-  return `<svg class="rx" viewBox="0 0 40 100" aria-hidden="true">${v.t==='flame'?flameG(v.c):tubeG(v)}</svg>`;
-}
-const colourOf=v=>v.t==='change'?colourOf(v.b):(v.c||v.ppt||null);
-
-/* ---------- data: every line from the notes ---------- */
-const ACID=[
- {id:'a1',gp:'gp I',rg:'Unknown solid + dil. HCl',neg:'−ve ⇒ gp II or gp III',
-  mem:['CO3{2-}','HCO3{-}','NO2{-}','S{2-}','SO3{2-}','S2O3{2-}'],
-  ions:[
-   {ion:'CO3{2-} / HCO3{-}',name:'Carbonate / Bicarbonate',obs:[G('CL',{fizz:true}),'Strong effervescence, CO2↑',['colourless gas']],
-    tests:[['Salt soln. + BaCl2 or CaCl2 or AgNO3 or MgSO4','White ppt (MgCO3) ⇒ ∴ CO3{2-} carbonate',P('W')],
-           ['Salt soln. + MgSO4','No ppt in cold, white ppt on heating (Mg(HCO3)2 → MgCO3) ⇒ ∴ HCO3{-} bicarbonate',X(N,P('W'),'cold','heat')]]},
-   {ion:'NO2{-}',name:'Nitrite',obs:[G('BR'),'Brown fumes, NO2↑'],
-    tests:[['① Salt soln. + FeSO4 + dil. H2SO4','Brown ring',R('BR')],
-           ['② Salt soln. + dil. H2SO4 + KI soln.','Pale brown',S('PB')],
-           ['② Salt soln. + dil. H2SO4 + KMnO4','Purple colour of permanganate disappears',X(S('P'),S('CL'),'KMnO4','after')]]},
-   {ion:'S{2-}',name:'Sulphide',obs:[G('CL'),'Colourless gas with bad smell, H2S↑',['rotten egg smell']],
-    tests:[['Salt soln. + Pb(CH3COO)2 or AgNO3','Black ppt (PbS)',P('K')]]},
-   {ion:'SO3{2-} / S2O3{2-}',name:'Sulphite / Thiosulphate',obs:[G('CL',{ppt:'YW'}),'Colourless gas with pungent odour',['pungent','yellowish white S ppt only with S2O3{2-}']],
-    tests:[['Salt soln. + acidified K2Cr2O7','Green ∴ SO3{2-}',X(S('O'),S('G'),'K2Cr2O7','after')],
-           ['then salt soln. + purple KMnO4','Colour disappears (confirms SO3{2-})',X(S('P'),S('CL'),'KMnO4','after')],
-           ['Salt soln. + acidified K2Cr2O7','Yellowish white ppt ∴ S2O3{2-}',P('YW')],
-           ['then salt soln. + Pb(CH3COO)2','White ppt turns black on boiling (PbS)',X(P('W'),P('K'),'cold','boil')]]}
-  ]},
- {id:'a2',gp:'gp II',rg:'Unknown solid + conc. H2SO4',neg:'−ve ⇒ gp III',
-  mem:['Cl{-}','Br{-}','I{-}','NO3{-}'],
-  ions:[
-   {ion:'Cl{-}',name:'Chloride',obs:[G('CL',{cloud:true}),'Colourless gas HCl↑, white clouds with NH3 (→ NH4Cl)'],
-    tests:[['Salt soln. + AgNO3','White ppt (AgCl), soluble in ammonia',P('W')]]},
-   {ion:'Br{-}',name:'Bromide',obs:[{t:'sol',c:'O',gas:'RB',solid:true},'Reddish fumes; solution turns orange/red'],
-    tests:[['Salt soln. + AgNO3','Yellowish white ppt (AgBr)',P('YW')]]},
-   {ion:'I{-}',name:'Iodide',obs:[G('V',{ppt:'K'}),'Violet fumes with black or brown ppt'],
-    tests:[['Salt soln. + AgNO3','Yellow ppt (AgI)',P('Y')]]},
-   {ion:'NO3{-}',name:'Nitrate',obs:[G('PB'),'Pale brown fumes'],
-    tests:[['Brown ring test: salt soln. + FeSO4 + conc. H2SO4','Brown ring formed at the interface of the two layers',R('BR')],
-           ['Shake the tube','The brown ring disappears on shaking',X(R('BR'),S('CL'),'ring','shaken')]]}
-  ]},
- {id:'a3',gp:'gp III',rg:'Unknown solid + H2O → salt soln. + BaCl2',neg:'White ppt; −ve here means no acid radical',
-  mem:['PO4{3-}','BO3{3-}','SO4{2-}'],split:true}
-];
-
-const BASE=[
- {id:'b1',gp:'gp I',rg:'Salt soln. + dil. HCl',neg:'+ve white ppt · −ve ⇒ gp II–V',mem:['Ag{+}','Pb{2+}','Hg2{2+}'],
-  ions:[
-   {ion:'Pb{2+}',name:'Lead',obs:[P('W'),'PbCl2 ↓ white ppt'],tests:[['① Salt soln. + K2CrO4','Yellow ppt',P('Y')],['② Salt soln. + conc. H2SO4','White ppt',P('W')]]},
-   {ion:'Ag{+}',name:'Silver',obs:[P('W'),'AgCl ↓ white ppt'],tests:[['① Salt soln. + K2CrO4','Red brown ppt',P('RB')],['② Salt soln. + KI','Yellow ppt',P('Y')]]},
-   {ion:'Hg2{2+}',name:'Mercurous',obs:[P('W'),'Hg2Cl2 ↓ white ppt'],tests:[['① Salt soln. + NH4OH','Black ppt',P('K')],['② Salt soln. + Na2CO3','Yellow turns to grey ppt',X(P('Y'),P('GR'),'first','later')]]}
-  ]},
- {id:'b2',gp:'gp II',rg:'Salt soln. + dil. HCl + H2S',neg:'+ve coloured sulphide · −ve ⇒ gp III–V',mem:['Pb{2+}','Bi{3+}','Cu{2+}','Cd{2+}','Hg{2+}','Sn{2+}','Sn{4+}','Sb{3+}','As{3+}'],
-  ions:[
-   {ion:'Cu{2+}',name:'Copper / Cupric',obs:[P('K'),'Black ppt, CuS ↓'],tests:[['① Salt soln. + NH4OH','Pale blue ppt',P('LB')],['② Salt soln. + KI','White ppt',P('W')]]},
-   {ion:'Hg{2+}',name:'Mercuric',obs:[X(P('W'),P('K'),'first','later'),'HgS ↓ white ppt turns to black'],tests:[['① Salt soln. + KI','Red ppt',P('R')],['② Salt soln. + Na2CO3','Red-brown ppt',P('RB')]]},
-   {ion:'Bi{3+}',name:'Bismuth',obs:[P('BB'),'Brownish black ppt, Bi2S3 ↓'],tests:[['① Salt soln. + NH4OH','White ppt',P('W')],['② Salt soln. + H2O','White ppt',P('W')],['③ Salt soln. + KI','Black ppt',P('K')]]},
-   {ion:'Cd{2+}',name:'Cadmium',obs:[P('Y'),'Yellow ppt (or orange-red), CdS ↓'],tests:[['① Salt soln. + NH4OH or NaOH','White ppt',P('W')]]},
-   {ion:'Sn{2+}',name:'Stannous',obs:[P('BR'),'Brown ppt, SnS ↓'],tests:[['① Salt soln. + HgCl2','White ppt turns grey with more Sn{2+}',X(P('W'),P('GR'),'first','more Sn²⁺')]]},
-   {ion:'Sn{4+}',name:'Stannic',obs:[P('Y'),'Yellow ppt, SnS2 ↓'],tests:[['① Salt soln. + HgCl2','No ppt',N],['② Salt soln. + NaOH','White gelatinous ppt',P('W')]]},
-   {ion:'Sb{3+}',name:'Antimony',obs:[P('O'),'Orange ppt, Sb2S3 ↓'],tests:[['① Salt soln. + NaOH','White ppt',P('W')],['② Salt soln. + H2O','White ppt',P('W')]]},
-   {ion:'As{3+}',name:'Arsenic',obs:[P('Y'),'As2S3, listed in the group'],tests:[],note:'No tests written in the notes. As2S3 is yellow.'}
-  ]},
- {id:'b3',gp:'gp III',rg:'Salt soln. + NH4Cl + NH4OH',neg:'+ve hydroxide ppt · −ve ⇒ gp IV–V',mem:['Al{3+}','Cr{3+}','Fe{2+}','Fe{3+}'],
-  ions:[
-   {ion:'Al{3+}',name:'Aluminium',obs:[P('W'),'White gelatinous ppt, Al(OH)3'],tests:[['① Salt soln. + NaOH','White gelatinous ppt',P('W')],['② Salt soln. + Na2CO3','White ppt',P('W')]]},
-   {ion:'Cr{3+}',name:'Chromium',obs:[P('G'),'Greenish green ppt, Cr(OH)3'],tests:[['① Salt soln. + NaOH','Green ppt',P('G')],['② Salt soln. + Na2CO3','Green ppt',P('G')]]},
-   {ion:'Fe{2+}',name:'Ferrous',obs:[P('DG'),'Dirty green ppt, Fe(OH)2 ↓'],tests:[['① Salt soln. + NaOH','Dirty green ppt',P('DG')],['② Salt soln. + acidified KMnO4','Permanganate colour disappears',X(S('P'),S('CL'),'KMnO4','after')]]},
-   {ion:'Fe{3+}',name:'Ferric',obs:[P('RBr'),'Reddish brown ppt, Fe(OH)3 ↓'],tests:[['① Salt soln. + NaOH','Reddish brown ppt',P('RBr')],['② Salt soln. + NH4SCN or KSCN (thiocyanate)','Blood red colouration',S('BL')]]}
-  ]},
- {id:'b4',gp:'gp IV',rg:'Salt soln. + NH4OH + H2S or (NH4)2S or Na2S',neg:'+ve sulphide ppt · −ve ⇒ gp V',note:'written "gp VI" in the original',mem:['Zn{2+}','Mn{2+}','Ni{2+}','Co{2+}'],
-  ions:[
-   {ion:'Zn{2+}',name:'Zinc',obs:[P('W'),'White ppt'],tests:[['① Salt soln. + NaOH','White ppt',P('W')],['② Salt soln. + NH4OH','White ppt',P('W')]]},
-   {ion:'Mn{2+}',name:'Manganese',obs:[P('BF'),'Buff ppt'],tests:[['① Salt soln. + NaOH','White ppt turns brown in air',X(P('W'),P('BR'),'first','in air')],['② Salt soln. + PbO2 + HNO3','Violet permanganate colour appears',S('V')]]},
-   {ion:'Co{2+}',name:'Cobalt',obs:[P('K'),'Black ppt'],tests:[['① Salt soln. + NaOH','Blue colour',S('B')],['② Salt soln. + KNO2 or NaNO2','Yellow ppt',P('Y')]]},
-   {ion:'Ni{2+}',name:'Nickel',obs:[P('K'),'Black ppt'],tests:[['① Salt soln. + NaOH','Green',P('G')],['② Rx','No reaction',N,'handwriting unclear']]}
-  ]},
- {id:'b5',gp:'gp V',rg:'Salt soln. + NH4Cl + NH4OH + (NH4)2CO3',neg:'+ve white ppt',mem:['Ca{2+}','Sr{2+}','Ba{2+}'],
-  ions:[
-   {ion:'Ca{2+}',name:'Calcium',obs:[P('W'),'White carbonate ppt'],tests:[['① Salt soln. + CaSO4','No ppt',N],['② Salt soln. + K2CrO4','Yellow ppt, soluble in acetic acid',P('Y')],['③ Flame test','Brick red',F('BRK')]]},
-   {ion:'Sr{2+}',name:'Strontium',obs:[P('W'),'White carbonate ppt'],tests:[['① Salt soln. + CaSO4','White ppt',P('W')],['② Salt soln. + K2CrO4','Yellow ppt, soluble in acetic acid',P('Y')],['③ Flame test','Crimson red',F('CR')]]},
-   {ion:'Ba{2+}',name:'Barium',obs:[P('W'),'White carbonate ppt'],tests:[['① Salt soln. + CaSO4','White ppt',P('W')],['② Salt soln. + K2CrO4','Yellow ppt, insoluble in acetic acid',P('Y')],['③ Flame test','Apple green',F('AG')]]}
-  ]},
- {id:'b6',gp:'gp VI',rg:'What is left',neg:'No group reagent',mem:['Mg{2+}','K{+}','Na{+}','NH4{+}'],end:true}
-];
-
-/* ---------- render ---------- */
-const BOTTLE='<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M7 2h6v6l4 5v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V13l4-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 16h12v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="var(--accent)" opacity=".55"/></svg>';
-const FLAMEIC='<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 3c5 7 7 11 5 17-1 4-9 4-10 0-2-6 1-10 5-17z" fill="#e0521f"/></svg>';
-// a coloured dot for whatever you would see: gas colour first, then the precipitate/solution colour
-function dotOf(v){
-  if(v.t==='change') return dotOf(v.b);
-  const k=v.gas&&v.gas!=='CL'?v.gas:(v.ppt||colourOf(v)||(v.gas?'CL':null));
-  const c=k&&C[k]?C[k][0]:null;
-  return `<i class="sw${c?'':' cl'}" ${c?`style="background:${c}"`:''} title="${k?(AR?CAR[k]:C[k][1]):''}"></i>`;
-}
-function palette(g){
-  if(g.ions) return g.ions.map(i=>dotOf(i.obs[0])).join('');
-  if(g.split) return dotOf(P('W'));
-  return '';
-}
-// split "① Salt soln. + KI" into its number, a "then", and the reagent itself
-function parseRg(rg){
-  const m=rg.match(/^([①②③])?\s*(?:(then)\s+)?(?:(?:salt soln\.|unknown solid)\s*\+\s*)?(.*)$/i)||[];
-  return {num:m[1]||'',then:m[2],rest:m[3]||rg};
-}
-const rchip=rest=>`<span class="rchip">${/flame/i.test(rest)?FLAMEIC:BOTTLE}<span>${fx(rest)}</span></span>`;
-// sample + reagent → what you see, drawn
-function eqHTML(start,rest,v,num='',then=''){
-  return `<div class="eq">${num?`<span class="num">${num}</span>`:''}${then?`<span class="then">${tr('then')}</span>`:''}<span class="s">${draw(start)}</span><span class="op">+</span>${rchip(rest)}<span class="op">${arrow()}</span><span class="r">${draw(v)}</span></div>`;
-}
-function testLine(rg,res,v){
-  const {num,then,rest}=parseRg(rg);
-  return `<div class="tx">${eqHTML(N,rest,v,num,then)}<div class="res">${dotOf(v)}<em>${fx(res)}</em></div></div>`;
-}
-function ladder(groups){
-  return '<div class="ladder">'+groups.map((g,i)=>(i?`<div class="arrow"><svg viewBox="0 0 24 12"><path d="M1 6h20m-5-4 5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>${u('neg')}</div>`:'')+
-    `<a class="step" href="#${g.id}"><span class="gp">${fx(g.gp)}</span><span class="rg">${fx(g.rg)}</span><span class="dots">${palette(g)}</span><span class="mem" dir="ltr">${g.mem.map(fx).join(' · ')}</span></a>`).join('')+'</div>';
-}
-const arrow=()=>AR?'←':'→';
-function card(ion,id,g){
-  const [ov,ot,tags=[]]=ion.obs;
-  return `<article class="card"${typeof id==='string'?` id="${id}"`:''}><div class="ion"><b dir="ltr">${fx(ion.ion)}</b><span>${tr(ion.name)}</span></div>
-   <div class="obs">${g?eqHTML(g.id[0]==='a'?{t:'tube',solid:true}:N,parseRg(g.rg).rest,ov):draw(ov)}<div><div class="lbl">${u('obs')}</div><p>${fx(ot)}</p>${tags.map(t=>`<span class="tag">${fx(t)}</span>`).join('')}</div></div>
-   ${ion.tests.length?`<div class="ct">${u('ct')} <span class="muted">· ${u('onSoln')}</span></div><ul class="tests">${ion.tests.map(([rg,res,v,n])=>
-     `<li data-c="${colourOf(v)||''}">${testLine(rg,res,v)}${n?`<small class="tnote">${tr(n)}</small>`:''}</li>`).join('')}</ul>`:''}
-   ${ion.note?`<small style="color:var(--muted);font-style:italic">${fx(ion.note)}</small>`:''}</article>`;
-}
-function group(g){
-  let h=`<div class="group" id="${g.id}"><div class="ghead"><h3>${fx(g.gp)}</h3><span class="rg">${fx(g.rg)}</span><span class="neg">${fx(g.neg)}</span>${g.note?`<span class="note">${tr(g.note)}</span>`:''}</div>
-   ${g.ions?`<div class="grack">${g.ions.map((ion,i)=>`<a class="gt" href="#${g.id}-${i}">${draw(ion.obs[0])}<b dir="ltr">${fx(ion.ion)}</b></a>`).join('')}</div>`
-     :`<div class="members">${g.mem.map(m=>`<span dir="ltr">${fx(m)}</span>`).join('')}</div>`}`;
-  if(g.split){
-    const row=(ion,name,v,res)=>`<article class="card"><b dir="ltr" style="font-family:var(--f-display);font-size:24px">${fx(ion)}</b><span style="color:var(--muted)">${tr(name)}</span><ul class="tests"><li data-c="${colourOf(v)||''}" style="justify-content:center;border:0">${draw(v)}</li></ul><em style="font-style:normal;font-weight:700;color:var(--hit)">${tr(res)}</em></article>`;
-    h+=`<div class="card" style="margin-bottom:12px"><div class="obs">${draw(P('W'))}<div><div class="lbl">${u('s1')}</div><p>${fx('Salt soln. + BaCl2 → white ppt of one of [PO4{3-}, BO3{3-}, SO4{2-}]')}</p></div></div><div class="ct">${u('s2')}</div></div>
-     <div class="split">${row('PO4{3-}','Phosphate',X(P('W'),N,'BaCl2','+ HCl'),'ppt dissolves')}${row('BO3{3-}','Borate',X(P('W'),N,'BaCl2','+ HCl'),'ppt dissolves')}${row('SO4{2-}','Sulphate',X(P('W'),P('W'),'BaCl2','+ HCl'),'ppt stays (insoluble)')}</div>`;
-  } else if(g.end){
-    h+=`<div class="end">${g.mem.map(m=>`<span dir="ltr">${fx(m)}</span>`).join('')}</div>`;
-  } else h+=`<div class="grid">${g.ions.map((ion,i)=>card(ion,g.id+'-'+i,g)).join('')}</div>`;
-  return h+'</div>';
-}
-
-const chips=document.getElementById('chips'), main=document.getElementById('main'), langBtn=document.getElementById('lang');
-document.querySelectorAll('[data-ar]').forEach(el=>el.dataset.en=el.innerHTML);
-function render(){
-  const root=document.documentElement;
-  root.lang=AR?'ar':'en'; root.dir=AR?'rtl':'ltr';
-  document.title=AR?'التحليل الكيفي للأملاح':'Salt Analysis Bench';
-  document.querySelectorAll('[data-ar]').forEach(el=>el.innerHTML=AR?el.dataset.ar:el.dataset.en);
-  langBtn.textContent=u('btn'); langBtn.lang=AR?'en':'ar';
-  langBtn.setAttribute('aria-label',AR?'Switch to English':'التبديل إلى العربية');
-  main.classList.remove('dimming');
-  main.innerHTML=
-   `<section class="scheme" id="acid"><h2>${u('acid')}</h2><p>${u('acidP')}</p>${ladder(ACID)}${ACID.map(group).join('')}</section>
-    <section class="scheme" id="base"><h2>${u('base')}</h2><p>${u('baseP')}</p>${ladder(BASE)}${BASE.map(group).join('')}</section>`;
-  document.getElementById('jump').innerHTML=
-   `<a class="s" href="#acid">${u('jA')}</a>`+ACID.map(g=>`<a href="#${g.id}">${fx(g.gp)}</a>`).join('')+
-   `<a class="s" href="#base">${u('jB')}</a>`+BASE.map(g=>`<a href="#${g.id}">${fx(g.gp)}</a>`).join('');
-  const counts={};main.querySelectorAll('.tests li').forEach(li=>{const c=li.dataset.c;if(c&&c!=='CL')counts[c]=(counts[c]||0)+1});
-  chips.innerHTML=Object.keys(C).filter(k=>counts[k]).map(k=>`<button class="chip" id="chip-${k}" data-k="${k}" aria-pressed="false"><i style="background:${C[k][0]}"></i>${AR?CAR[k]:C[k][1]} <small>${counts[k]}</small></button>`).join('');
-}
-chips.addEventListener('click',e=>{
-  const b=e.target.closest('.chip');if(!b)return;
-  const on=b.getAttribute('aria-pressed')!=='true';
-  chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
-  main.querySelectorAll('.tests li').forEach(li=>li.classList.toggle('on',on&&li.dataset.c===b.dataset.k));
-  main.classList.toggle('dimming',on);
-  if(on){b.setAttribute('aria-pressed','true');main.querySelector('.tests li.on')?.scrollIntoView({behavior:'smooth',block:'center'})}
-});
-langBtn.addEventListener('click',()=>{AR=!AR;try{localStorage.setItem('salt-lang',AR?'ar':'en')}catch(e){}render()});
-
-/* ---------- site: stats, virtual lab, quiz, search, theme ---------- */
-Object.assign(U.en,{onSoln:'added to the salt solution',oneOf:'You see one of these',nothing:'Nothing changes',statR:'radicals covered',statT:'confirmatory tests',statC:'result colours',labStart:'Which kind of radical are you looking for?',
- acidBtn:'Acidic radical (anion)',baseBtn:'Basic radical (cation)',add:'Add',qGas:'Do you see gas or fumes?',qPpt:'Does a precipitate form?',qBa:'Does a white precipitate form?',
- yes:'Yes, +ve',no:'No, −ve',pick:'Which of these matches what you see?',splitQ:'Add dil. HCl to the white precipitate. What happens?',dis:'The precipitate dissolves',stay:'The precipitate stays',
- disRes:'PO4{3-} phosphate or BO3{3-} borate',stayRes:'SO4{2-} sulphate',found:'Likely radical',confirm:'Run these confirmatory tests to be sure.',
- noneAcid:'No acidic radical detected in groups I–III.',endBase:'No precipitate with any group reagent. The cation is in group VI:',back:'Back',reset:'Start over',
- quizQ:'Which radical gives this result?',next:'Next question',right:'Correct',wrong:'Not quite. The answer is',scoreL:'Score',theme:'Choose colours',search:'Search tests'});
-Object.assign(U.ar,{onSoln:'تُضاف إلى محلول الملح',oneOf:'ترى أحد هذه النتائج',nothing:'لا يحدث تغيير',statR:'شقًا مشروحًا',statT:'كشفًا تأكيديًا',statC:'لونًا للنتائج',labStart:'عن أي نوع من الشقوق تبحث؟',
- acidBtn:'شق حامضي (أنيون)',baseBtn:'شق قاعدي (كاتيون)',add:'أضف',qGas:'هل يتصاعد غاز أو أبخرة؟',qPpt:'هل يتكون راسب؟',qBa:'هل يتكون راسب أبيض؟',
- yes:'نعم، +ve',no:'لا، −ve',pick:'أي من هذه الملاحظات تطابق ما تراه؟',splitQ:'أضف HCl المخفف إلى الراسب الأبيض. ماذا يحدث؟',dis:'يذوب الراسب',stay:'يبقى الراسب',
- disRes:'PO4{3-} فوسفات أو BO3{3-} بورات',stayRes:'SO4{2-} كبريتات',found:'الشق المتوقع',confirm:'أجرِ هذه الكشوف التأكيدية للتأكد.',
- noneAcid:'لم يُكتشف شق حامضي في المجموعات I–III.',endBase:'لا يتكون راسب مع أي كاشف مجموعة. الكاتيون من المجموعة السادسة:',back:'رجوع',reset:'ابدأ من جديد',
- quizQ:'أي شق يعطي هذه النتيجة؟',next:'السؤال التالي',right:'إجابة صحيحة',wrong:'إجابة غير صحيحة. الإجابة هي',scoreL:'النتيجة',theme:'اختر الألوان',search:'ابحث في الكشوف'});
-
-document.getElementById('rack').innerHTML=[P('Y'),G('BR'),S('BL'),R('BR'),P('LB'),F('AG'),P('K'),P('RBr')].map(draw).join('');
-
-// virtual lab
-const labBox=document.getElementById('labBox');
-const fresh=()=>({s:null,gi:0,st:'ask',ion:null,res:null,trail:[]});
-let lab=fresh(), hist=[];
-const gsOf=s=>s==='acid'?ACID:BASE;
-function labGo(ch){hist.push(JSON.stringify(lab));Object.assign(lab,ch);labRender();labBox.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function labRender(){
-  let h='';
-  if(lab.trail.length) h+=`<div class="trail">${lab.trail.map(t=>`<span class="${t.p?'pos':''}">${fx(t.g)} <bdi dir="ltr">${t.p?'+ve':'−ve'}</bdi></span>`).join('')}</div>`;
-  const g=lab.s&&gsOf(lab.s)[lab.gi];
-  if(!lab.s){
-    h+=`<p class="q">${u('labStart')}</p><div class="opts"><button class="opt" data-a="s:acid">${draw(G('BR'))}<b>${u('acidBtn')}</b></button><button class="opt" data-a="s:base">${draw(P('Y'))}<b>${u('baseBtn')}</b></button></div>`;
-  } else if(lab.st==='ask'){
-    if(g.end) h+=`<p class="q">${u('endBase')}</p><div class="end">${g.mem.map(m=>`<span dir="ltr">${fx(m)}</span>`).join('')}</div>`;
-    else{
-      const q=lab.s==='acid'?(g.split?u('qBa'):u('qGas')):u('qPpt');
-      const start=lab.s==='acid'&&!g.split?{t:'tube',solid:true}:N, pos=g.ions?g.ions.map(i=>i.obs[0]):[P('W')];
-      h+=`<div class="pourrow"><span class="bigbottle">${BOTTLE}<b>${fx(g.rg)}</b></span><svg class="parrow" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h24m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="bigtube">${draw(start)}</span></div>
-       <p class="q">${fx(g.gp)} · ${q}</p>
-       <div class="opts yn"><button class="opt" data-a="yes"><span class="mini">${pos.map(draw).join('')}</span><b>${fx(u('yes'))}</b><small class="muted">${u('oneOf')}</small></button>
-       <button class="opt" data-a="no"><span class="mini">${draw(start)}</span><b>${fx(u('no'))}</b><small class="muted">${u('nothing')}</small></button></div>`;
-    }
-  } else if(lab.st==='pick'){
-    if(g.split) h+=`<p class="q">${fx(u('splitQ'))}</p><div class="opts"><button class="opt" data-a="split:dis">${draw(X(P('W'),N))}<b>${u('dis')}</b></button><button class="opt" data-a="split:stay">${draw(X(P('W'),P('W')))}<b>${u('stay')}</b></button></div>`;
-    else h+=`<p class="q">${u('pick')}</p><div class="opts">${g.ions.map((ion,i)=>`<button class="opt" data-a="pick:${i}">${draw(ion.obs[0])}<span><b dir="ltr">${fx(ion.ion)}</b><br>${fx(ion.obs[1])}</span></button>`).join('')}</div>`;
-  } else if(lab.st==='found'){
-    if(lab.res) h+=`<p class="q okc">${u('found')}: ${fx(u(lab.res))}</p>`;
-    else{const ion=g.ions[lab.ion];
-      h+=`<p class="q okc">${u('found')}: <bdi dir="ltr">${fx(ion.ion)}</bdi> ${tr(ion.name)}</p>${ion.tests.length?`<p class="muted" style="margin:0">${u('confirm')}</p>`:''}<div class="result">${card(ion)}</div>`;}
-  } else if(lab.st==='none') h+=`<p class="q">${u('noneAcid')}</p>`;
-  if(lab.s) h+=`<div class="row">${hist.length?`<button class="btn ghost" data-a="back">${u('back')}</button>`:''}<button class="btn ghost" data-a="reset">${u('reset')}</button></div>`;
-  labBox.innerHTML=h;
-}
-labBox.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;
-  const a=b.dataset.a, gs=lab.s&&gsOf(lab.s), g=gs&&gs[lab.gi];
-  if(a.startsWith('s:')) labGo({s:a.slice(2),gi:0,st:'ask',trail:[]});
-  else if(a==='yes') labGo({st:'pick',trail:[...lab.trail,{g:g.gp,p:1}]});
-  else if(a==='no'){const ni=lab.gi+1,t=[...lab.trail,{g:g.gp,p:0}];labGo(ni<gs.length?{gi:ni,st:'ask',trail:t}:{st:'none',trail:t})}
-  else if(a.startsWith('pick:')) labGo({st:'found',ion:+a.slice(5),res:null});
-  else if(a==='split:dis') labGo({st:'found',res:'disRes'});
-  else if(a==='split:stay') labGo({st:'found',res:'stayRes'});
-  else if(a==='back'){lab=JSON.parse(hist.pop());labRender()}
-  else if(a==='reset'){hist=[];lab=fresh();labRender()}
-});
-
-// quiz
-const quizBox=document.getElementById('quizBox'), scoreEl=document.getElementById('score');
-const pool=[], ionBy={};
-[['acid',ACID],['base',BASE]].forEach(([s,gs])=>gs.forEach(g=>(g.ions||[]).forEach(ion=>{ionBy[ion.ion]=ion;ion.tests.forEach(t=>pool.push({s,g,ion,t}))})));
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let quiz={i:null,opts:[],pick:null,score:0,n:0};
-function newQ(){
-  const i=Math.floor(Math.random()*pool.length), q=pool[i], same=t=>t[0]===q.t[0]&&t[1]===q.t[1];
-  const others=shuffle([...new Set(pool.filter(p=>p.s===q.s&&p.ion!==q.ion&&!p.ion.tests.some(same)).map(p=>p.ion.ion))]).slice(0,3);
-  Object.assign(quiz,{i,opts:shuffle([q.ion.ion,...others]),pick:null});quizRender();
-}
-function quizRender(){
-  const q=pool[quiz.i], ok=quiz.pick===q.ion.ion;
-  let h=`<p class="q">${u('quizQ')}</p><div class="qv">${testLine(q.t[0],q.t[1],q.t[2])}</div>
-   <div class="opts">${quiz.opts.map(k=>{let c='opt';if(quiz.pick){if(k===q.ion.ion)c+=' right';else if(k===quiz.pick)c+=' wrong'}
-     return `<button class="${c}" data-k="${k}" ${quiz.pick?'disabled':''}>${draw(ionBy[k].obs[0])}<span><b class="big" dir="ltr">${fx(k)}</b><br><span class="muted">${tr(ionBy[k].name)}</span></span></button>`}).join('')}</div>`;
-  if(quiz.pick) h+=`<p class="q ${ok?'okc':'hitc'}">${ok?u('right'):u('wrong')+' <bdi dir="ltr">'+fx(q.ion.ion)+'</bdi>'} · ${tr(q.ion.name)}، ${fx(q.g.gp)}</p><div class="row"><button class="btn pri" data-a="next">${u('next')}</button></div>`;
-  quizBox.innerHTML=h; scoreEl.textContent=`${u('scoreL')}: ${quiz.score} / ${quiz.n}`;
-}
-quizBox.addEventListener('click',e=>{
-  const k=e.target.closest('[data-k]'), nx=e.target.closest('[data-a="next"]');
-  if(k&&!quiz.pick){quiz.pick=k.dataset.k;quiz.n++;if(quiz.pick===pool[quiz.i].ion.ion)quiz.score++;quizRender()}
-  else if(nx) newQ();
-});
-
-// search
-const qIn=document.getElementById('q'), emptyEl=document.getElementById('empty');
-qIn.dataset.phEn=qIn.placeholder;
-function applySearch(){
-  const v=qIn.value.trim().toLowerCase(); let any=false;
-  main.querySelectorAll('.group').forEach(gr=>{
-    const cards=gr.querySelectorAll(':scope>.grid>.card'); let vis=0;
-    if(cards.length) cards.forEach(c=>{const m=!v||c.textContent.toLowerCase().includes(v);c.hidden=!m;if(m)vis++});
-    else vis=!v||gr.textContent.toLowerCase().includes(v)?1:0;
-    gr.hidden=!vis; if(vis)any=true;
-  });
-  main.querySelectorAll('.ladder,.scheme>p').forEach(l=>l.hidden=!!v);
-  main.querySelectorAll('.scheme').forEach(sc=>sc.hidden=!!v&&!sc.querySelector('.group:not([hidden])'));
-  emptyEl.hidden=!v||any;
-}
-qIn.addEventListener('input',applySearch);
-
-// dark / light: follows the system until the visitor picks one
-const root=document.documentElement, themeBtn=document.getElementById('theme');
-const mq=matchMedia('(prefers-color-scheme: dark)');
-const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
-function syncTheme(){
-  root.classList.toggle('is-dark',isDark());
-  themeBtn.setAttribute('aria-label',isDark()?(AR?'التبديل إلى الوضع الفاتح':'Switch to light mode'):(AR?'التبديل إلى الوضع الداكن':'Switch to dark mode'));
-}
-try{const t=localStorage.getItem('salt-theme');if(t==='dark'||t==='light')root.dataset.theme=t}catch(e){}
-mq.addEventListener&&mq.addEventListener('change',syncTheme);
-themeBtn.addEventListener('click',()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('salt-theme',root.dataset.theme)}catch(e){}syncTheme()});
-syncTheme();
-
-
-
-/* ---------- experiment bench: the user runs the tests ---------- */
-Object.assign(NAME,{Carbonate:'كربونات',Bicarbonate:'بيكربونات',Sulphite:'كبريتيت',Thiosulphate:'ثيوكبريتات'});
-PHR.unshift(...[['No flame colour given in the notes','لا يوجد لون لهب مذكور في المذكرات'],['with yellowish white ppt of S','مع راسب كبريت أبيض مصفر'],['No visible change','لا يحدث تغيير ملحوظ']].map(([e,a])=>[new RegExp(esc(e),'gi'),a]));
-Object.assign(U.en,{acidS:'Acidic sample',baseS:'Basic sample',newS:'New sample',hint:'Hint',sample:'Unknown sample',sAcid:'contains one acidic radical',sBase:'contains one basic radical',
- intro:'Add a reagent from the shelf. Each test uses a fresh portion of the sample.',shelf:'Reagent shelf',grpR:'Group reagents (use in order)',ctR:'Confirmatory reagents',onSolid:'on the solid',
- nb:'Lab notebook',nbEmpty:'No experiments yet. Every result you see is recorded here.',ansQ:'Which radical is in the sample?',right:'Correct! Solved in',exps:'experiments',
- wrongA:'Not this one. Look at your results again.',reveal:'Show answer',revealed:'The sample contained',solvedL:'Solved',
- orderWarn:'Use the group reagents in order. This one is only added after the earlier groups test negative, and your sample reacts earlier in the scheme.',
- hintNext:'Try the next group reagent in order:',hintCT:'Group {g} is positive. Now try its confirmatory reagents:',hintDone:'You have run the key tests. Compare your notebook with the test reference below.',
- eqNote:'Phosphate and borate give the same results in these notes, so either answer counts.'});
-Object.assign(U.ar,{acidS:'عينة شق حامضي',baseS:'عينة شق قاعدي',newS:'عينة جديدة',hint:'تلميح',sample:'عينة مجهولة',sAcid:'تحتوي على شق حامضي واحد',sBase:'تحتوي على شق قاعدي واحد',
- intro:'أضف كاشفًا من الرف. كل تجربة تُجرى على جزء جديد من العينة.',shelf:'رف الكواشف',grpR:'كواشف المجموعات (بالترتيب)',ctR:'الكواشف التأكيدية',onSolid:'على الملح الصلب',
- nb:'كراسة المعمل',nbEmpty:'لم تُجرَ أي تجربة بعد. تُسجَّل هنا كل نتيجة تراها.',ansQ:'ما الشق الموجود في العينة؟',right:'إجابة صحيحة! حللتها في',exps:'تجارب',
- wrongA:'ليس هذا الشق. راجع نتائج تجاربك.',reveal:'أظهر الإجابة',revealed:'كانت العينة تحتوي على',solvedL:'المحلولة',
- orderWarn:'استخدم كواشف المجموعات بالترتيب. هذا الكاشف يُضاف فقط بعد أن تعطي المجموعات السابقة نتيجة سالبة، وعينتك تتفاعل في مرحلة أسبق.',
- hintNext:'جرّب كاشف المجموعة التالي بالترتيب:',hintCT:'المجموعة {g} موجبة. جرّب الآن الكواشف التأكيدية الخاصة بها:',hintDone:'أجريت الكشوف الأساسية. قارن كراستك بدليل الكشوف بالأسفل.',
- eqNote:'الفوسفات والبورات يعطيان النتائج نفسها في هذه المذكرات، لذا تُقبل أي منهما.'});
-
-const W_=P('W'), FADE=X(S('P'),S('CL'),'KMnO4','after');
-const fizz=G('CL',{fizz:true});
-const SIM={
- acid:{order:['hcl','h2so4','bacl2'],
-  reag:{hcl:{l:'dil. HCl',solid:1,g:1},h2so4:{l:'conc. H2SO4',solid:1,g:2},bacl2:{l:'BaCl2',g:3},hclppt:{l:'dil. HCl on the BaCl2 ppt'},
-   cacl2:{l:'CaCl2'},agno3:{l:'AgNO3'},mgso4:{l:'MgSO4'},pbac:{l:'Pb(CH3COO)2'},feso4d:{l:'FeSO4 + dil. H2SO4'},feso4c:{l:'FeSO4 + conc. H2SO4'},
-   ki:{l:'KI + dil. H2SO4'},kmno4:{l:'KMnO4 + dil. H2SO4'},k2cr2o7:{l:'acidified K2Cr2O7'}},
-  ions:{
-   CO3:{f:'CO3{2-}',n:'Carbonate',g:1,r:{hcl:[fizz,'Strong effervescence, CO2↑'],bacl2:[W_,'White ppt'],cacl2:[W_,'White ppt'],agno3:[W_,'White ppt'],mgso4:[W_,'White ppt']}},
-   HCO3:{f:'HCO3{-}',n:'Bicarbonate',g:1,r:{hcl:[fizz,'Strong effervescence, CO2↑'],mgso4:[X(N,P('W'),'cold','heat'),'No ppt in cold, white ppt on heating']}},
-   NO2:{f:'NO2{-}',n:'Nitrite',g:1,r:{hcl:[G('BR'),'Brown fumes, NO2↑'],feso4d:[R('BR'),'Brown ring'],ki:[S('PB'),'Pale brown'],kmno4:[FADE,'Purple colour of permanganate disappears']}},
-   S:{f:'S{2-}',n:'Sulphide',g:1,r:{hcl:[G('CL'),'Colourless gas with bad smell, H2S↑'],pbac:[P('K'),'Black ppt (PbS)'],agno3:[P('K'),'Black ppt']}},
-   SO3:{f:'SO3{2-}',n:'Sulphite',g:1,r:{hcl:[G('CL'),'Colourless gas with pungent odour'],k2cr2o7:[X(S('O'),S('G'),'K2Cr2O7','after'),'Green'],kmno4:[FADE,'Colour disappears']}},
-   S2O3:{f:'S2O3{2-}',n:'Thiosulphate',g:1,r:{hcl:[G('CL',{ppt:'YW'}),'Colourless gas with pungent odour with yellowish white ppt of S'],k2cr2o7:[P('YW'),'Yellowish white ppt'],pbac:[X(P('W'),P('K'),'cold','boil'),'White ppt turns black on boiling']}},
-   Cl:{f:'Cl{-}',n:'Chloride',g:2,r:{h2so4:[G('CL',{cloud:true}),'Colourless gas HCl↑, white clouds with NH3 (→ NH4Cl)'],agno3:[W_,'White ppt (AgCl), soluble in ammonia']}},
-   Br:{f:'Br{-}',n:'Bromide',g:2,r:{h2so4:[{t:'sol',c:'O',gas:'RB',solid:true},'Reddish fumes; solution turns orange/red'],agno3:[P('YW'),'Yellowish white ppt (AgBr)']}},
-   I:{f:'I{-}',n:'Iodide',g:2,r:{h2so4:[G('V',{ppt:'K'}),'Violet fumes with black or brown ppt'],agno3:[P('Y'),'Yellow ppt (AgI)']}},
-   NO3:{f:'NO3{-}',n:'Nitrate',g:2,r:{h2so4:[G('PB'),'Pale brown fumes'],feso4c:[R('BR'),'Brown ring formed at the interface of the two layers']}},
-   PO4:{f:'PO4{3-}',n:'Phosphate',g:3,eq:'pb',r:{bacl2:[W_,'White ppt'],hclppt:[X(P('W'),N,'BaCl2','+ HCl'),'ppt dissolves']}},
-   BO3:{f:'BO3{3-}',n:'Borate',g:3,eq:'pb',r:{bacl2:[W_,'White ppt'],hclppt:[X(P('W'),N,'BaCl2','+ HCl'),'ppt dissolves']}},
-   SO4:{f:'SO4{2-}',n:'Sulphate',g:3,r:{bacl2:[W_,'White ppt'],hclppt:[X(P('W'),P('W'),'BaCl2','+ HCl'),'ppt stays (insoluble)']}}
-  }},
- base:{order:['g1','g2','g3','g4','g5'],
-  reag:{g1:{l:'dil. HCl',g:1},g2:{l:'dil. HCl + H2S',g:2},g3:{l:'NH4Cl + NH4OH',g:3},g4:{l:'NH4OH + H2S',g:4},g5:{l:'NH4Cl + NH4OH + (NH4)2CO3',g:5},
-   naoh:{l:'NaOH'},nh4oh:{l:'NH4OH'},ki:{l:'KI'},k2cro4:{l:'K2CrO4'},na2co3:{l:'Na2CO3'},h2so4:{l:'conc. H2SO4'},h2o:{l:'H2O'},hgcl2:{l:'HgCl2'},
-   kmno4:{l:'acidified KMnO4'},kscn:{l:'KSCN'},pbo2:{l:'PbO2 + HNO3'},kno2:{l:'KNO2'},caso4:{l:'CaSO4'},flame:{l:'Flame test'}},
-  ions:{
-   Ag:{f:'Ag{+}',n:'Silver',g:1,r:{g1:[W_,'White ppt, AgCl'],k2cro4:[P('RB'),'Red brown ppt'],ki:[P('Y'),'Yellow ppt']}},
-   Pb:{f:'Pb{2+}',n:'Lead',g:1,r:{g1:[W_,'White ppt, PbCl2'],k2cro4:[P('Y'),'Yellow ppt'],h2so4:[W_,'White ppt']}},
-   Hg2:{f:'Hg2{2+}',n:'Mercurous',g:1,r:{g1:[W_,'White ppt, Hg2Cl2'],nh4oh:[P('K'),'Black ppt'],na2co3:[X(P('Y'),P('GR'),'first','later'),'Yellow turns to grey ppt']}},
-   Cu:{f:'Cu{2+}',n:'Copper / Cupric',g:2,r:{g2:[P('K'),'Black ppt, CuS'],nh4oh:[P('LB'),'Pale blue ppt'],ki:[W_,'White ppt']}},
-   Hg:{f:'Hg{2+}',n:'Mercuric',g:2,r:{g2:[X(P('W'),P('K'),'first','later'),'HgS: white ppt turns to black'],ki:[P('R'),'Red ppt'],na2co3:[P('RB'),'Red-brown ppt']}},
-   Bi:{f:'Bi{3+}',n:'Bismuth',g:2,r:{g2:[P('BB'),'Brownish black ppt, Bi2S3'],nh4oh:[W_,'White ppt'],h2o:[W_,'White ppt'],ki:[P('K'),'Black ppt']}},
-   Cd:{f:'Cd{2+}',n:'Cadmium',g:2,r:{g2:[P('Y'),'Yellow ppt (or orange-red), CdS'],nh4oh:[W_,'White ppt'],naoh:[W_,'White ppt']}},
-   Sn2:{f:'Sn{2+}',n:'Stannous',g:2,r:{g2:[P('BR'),'Brown ppt, SnS'],hgcl2:[X(P('W'),P('GR'),'first','more Sn²⁺'),'White ppt turns grey with more Sn{2+}']}},
-   Sn4:{f:'Sn{4+}',n:'Stannic',g:2,r:{g2:[P('Y'),'Yellow ppt, SnS2'],hgcl2:[N,'No ppt'],naoh:[W_,'White gelatinous ppt']}},
-   Sb:{f:'Sb{3+}',n:'Antimony',g:2,r:{g2:[P('O'),'Orange ppt, Sb2S3'],naoh:[W_,'White ppt'],h2o:[W_,'White ppt']}},
-   Al:{f:'Al{3+}',n:'Aluminium',g:3,r:{g3:[W_,'White gelatinous ppt, Al(OH)3'],naoh:[W_,'White gelatinous ppt'],na2co3:[W_,'White ppt']}},
-   Cr:{f:'Cr{3+}',n:'Chromium',g:3,r:{g3:[P('G'),'Green ppt, Cr(OH)3'],naoh:[P('G'),'Green ppt'],na2co3:[P('G'),'Green ppt']}},
-   Fe2:{f:'Fe{2+}',n:'Ferrous',g:3,r:{g3:[P('DG'),'Dirty green ppt, Fe(OH)2'],naoh:[P('DG'),'Dirty green ppt'],kmno4:[FADE,'Permanganate colour disappears']}},
-   Fe3:{f:'Fe{3+}',n:'Ferric',g:3,r:{g3:[P('RBr'),'Reddish brown ppt, Fe(OH)3'],naoh:[P('RBr'),'Reddish brown ppt'],kscn:[S('BL'),'Blood red colouration']}},
-   Zn:{f:'Zn{2+}',n:'Zinc',g:4,r:{g4:[W_,'White ppt'],naoh:[W_,'White ppt'],nh4oh:[W_,'White ppt']}},
-   Mn:{f:'Mn{2+}',n:'Manganese',g:4,r:{g4:[P('BF'),'Buff ppt'],naoh:[X(P('W'),P('BR'),'first','in air'),'White ppt turns brown in air'],pbo2:[S('V'),'Violet permanganate colour appears']}},
-   Co:{f:'Co{2+}',n:'Cobalt',g:4,r:{g4:[P('K'),'Black ppt'],naoh:[S('B'),'Blue colour'],kno2:[P('Y'),'Yellow ppt']}},
-   Ni:{f:'Ni{2+}',n:'Nickel',g:4,r:{g4:[P('K'),'Black ppt'],naoh:[P('G'),'Green']}},
-   Ca:{f:'Ca{2+}',n:'Calcium',g:5,r:{g5:[W_,'White ppt'],caso4:[N,'No ppt'],k2cro4:[P('Y'),'Yellow ppt, soluble in acetic acid'],flame:[F('BRK'),'Brick red']}},
-   Sr:{f:'Sr{2+}',n:'Strontium',g:5,r:{g5:[W_,'White ppt'],caso4:[W_,'White ppt'],k2cro4:[P('Y'),'Yellow ppt, soluble in acetic acid'],flame:[F('CR'),'Crimson red']}},
-   Ba:{f:'Ba{2+}',n:'Barium',g:5,r:{g5:[W_,'White ppt'],caso4:[W_,'White ppt'],k2cro4:[P('Y'),'Yellow ppt, insoluble in acetic acid'],flame:[F('AG'),'Apple green']}}
-  }}
-};
-// acidic group I anions also react with conc. H2SO4
-Object.values(SIM.acid.ions).forEach(i=>{if(i.g===1)i.r.h2so4=i.r.hcl});
-const ROM=['I','II','III','IV','V'];
-const benchBox=document.getElementById('benchBox'), bScore=document.getElementById('bScore');
-const bottleSvg='<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M7 2h6v6l4 5v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V13l4-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 16h12v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" fill="var(--accent)" opacity=".55"/></svg>';
-let bench={s:'base',ion:null,log:[],anim:false,wrong:[],done:false,revealed:false,hint:false,score:0,seq:0};
-function newSample(s=bench.s){
-  const keys=Object.keys(SIM[s].ions); let k;
-  do{k=keys[Math.floor(Math.random()*keys.length)]}while(keys.length>1&&k===bench.ion);
-  Object.assign(bench,{s,ion:k,log:[],anim:false,wrong:[],done:false,revealed:false,hint:false,seq:bench.seq+1});
-}
-function result(s,k,rid){
-  const ion=SIM[s].ions[k], rg=SIM[s].reag[rid];
-  if(s==='base'&&rg.g&&rg.g>ion.g) return {vis:N,warn:true};
-  const r=ion.r[rid];
-  if(r) return {vis:r[0],txt:r[1]};
-  if(rid==='flame') return {vis:N,txt:'No flame colour given in the notes',none:true};
-  return {vis:N,txt:'No visible change',none:true};
-}
-function hintText(){
-  const S=SIM[bench.s], ion=S.ions[bench.ion], used=r=>bench.log.includes(r);
-  const gr=S.order[ion.g-1];
-  if(used(gr)){
-    const ct=[...new Set(Object.values(S.ions).filter(i=>i.g===ion.g).flatMap(i=>Object.keys(i.r)))].filter(r=>!S.reag[r].g&&!used(r));
-    if(ct.length) return u('hintCT').replace('{g}',ROM[ion.g-1])+' '+ct.map(r=>`<b>${fx(S.reag[r].l)}</b>`).join('، ');
-    return u('hintDone');
-  }
-  const nx=S.order.find(r=>!used(r));
-  return nx?u('hintNext')+` <b>${fx(S.reag[nx].l)}</b>`:u('hintDone');
-}
-function benchRender(){
-  if(!bench.ion) newSample();
-  const S=SIM[bench.s], ion=S.ions[bench.ion], last=bench.log[bench.log.length-1];
-  const lr=last&&result(bench.s,bench.ion,last);
-  const base=bench.s==='acid'?{t:'tube',solid:true}:N;
-  const bottle=(rid)=>{const r=S.reag[rid];return `<button class="bottle${r.g?' gr':''}${bench.log.includes(rid)?' used':''}" data-r="${rid}">${bottleSvg}<span>${fx(r.l)}${r.solid?`<small>${u('onSolid')}</small>`:''}${r.g?`<small>${fx('gp '+ROM[r.g-1])}</small>`:''}</span></button>`};
-  const ct=Object.keys(S.reag).filter(r=>!S.reag[r].g);
-  const lineOf=(rid)=>{const r=result(bench.s,bench.ion,rid);return `${fx(S.reag[rid].l)} ${arrow()} ${r.warn?`<span class="warn">${u('orderWarn')}</span>`:r.none?`<span class="muted">${fx(r.txt)}</span>`:`<em>${fx(r.txt)}</em>`}`};
-  let h=`<div class="bench-top"><div class="seg" role="group"><button data-b="s:base" aria-pressed="${bench.s==='base'}">${u('baseS')}</button><button data-b="s:acid" aria-pressed="${bench.s==='acid'}">${u('acidS')}</button></div>
-   <button class="btn alt" data-b="new">${u('newS')}</button><button class="btn ghost" data-b="hint">${u('hint')}</button></div>
-  <div class="b-grid">
-   <div class="panel stage"><div><div class="lbl">${u('sample')} #${bench.seq}</div><div class="sid">${bench.s==='acid'?u('sAcid'):u('sBase')}</div></div>
-    <div class="tube-big${bench.anim?' pour':''}"><span class="drop"></span>${draw(lr?lr.vis:base)}</div>
-    <p class="b-res">${last?lineOf(last):`<span class="muted">${u('intro')}</span>`}</p>
-    ${bench.hint?`<div class="hintbox">${hintText()}</div>`:''}</div>
-   <div class="panel"><h3>${u('shelf')}</h3><div class="shelf-sec">${u('grpR')}</div><div class="bottles">${S.order.map(bottle).join('')}</div>
-    <div class="shelf-sec">${u('ctR')}</div><div class="bottles">${ct.map(bottle).join('')}</div></div>
-  </div>
-  <div class="b-low">
-   <div class="panel"><h3>${u('nb')}</h3>${bench.log.length?`<ol class="log">${bench.log.map(rid=>{const r=result(bench.s,bench.ion,rid);return `<li>${draw(r.vis)}<span>${lineOf(rid)}</span></li>`}).join('')}</ol>`:`<p class="muted" style="margin:0">${u('nbEmpty')}</p>`}</div>
-   <div class="panel"><h3>${u('ansQ')}</h3><div class="answers">${Object.entries(S.ions).map(([k,i])=>{
-      const ok=bench.done&&(k===bench.ion||(i.eq&&i.eq===ion.eq&&bench.pick===k)), bad=bench.wrong.includes(k);
-      return `<button class="ans${ok?' right':''}${bad?' wrong':''}" data-a="${k}" title="${tr(i.n)}" ${bench.done||bad?'disabled':''}><span dir="ltr">${fx(i.f)}</span></button>`}).join('')}</div>
-    ${bench.done?`<p class="q okc">${bench.revealed?u('revealed'):u('right')+' '+bench.log.length+' '+u('exps')}${bench.revealed?` <bdi dir="ltr">${fx(ion.f)}</bdi> ${tr(ion.n)}`:''}</p>${ion.eq?`<p class="muted" style="margin:0">${u('eqNote')}</p>`:''}<div class="row"><button class="btn pri" data-b="new">${u('newS')}</button></div>`
-      :`${bench.wrong.length?`<p class="hitc" style="margin:0;font-weight:700">${u('wrongA')}</p>`:''}<div class="row"><button class="btn ghost" data-b="reveal">${u('reveal')}</button></div>`}
-   </div>
-  </div>`;
-  benchBox.innerHTML=h; bench.anim=false;
-  bScore.textContent=`${u('solvedL')}: ${bench.score}`;
-}
-benchBox.addEventListener('click',e=>{
-  const r=e.target.closest('[data-r]'), b=e.target.closest('[data-b]'), a=e.target.closest('[data-a]');
-  if(r){bench.log.push(r.dataset.r);bench.anim=true;benchRender();benchBox.querySelector('.stage').scrollIntoView({block:'nearest',behavior:'smooth'});return}
-  if(a&&!bench.done){
-    const k=a.dataset.a, S=SIM[bench.s], ion=S.ions[bench.ion];
-    if(k===bench.ion||(ion.eq&&S.ions[k].eq===ion.eq)){bench.done=true;bench.pick=k;bench.score++}
-    else bench.wrong.push(k);
-    benchRender();return;
-  }
-  if(!b)return; const v=b.dataset.b;
-  if(v.startsWith('s:')){newSample(v.slice(2));benchRender()}
-  else if(v==='new'){newSample();benchRender();document.getElementById('bench').scrollIntoView({behavior:'smooth'})}
-  else if(v==='hint'){bench.hint=!bench.hint;benchRender()}
-  else if(v==='reveal'){bench.done=true;bench.revealed=true;bench.pick=bench.ion;benchRender()}
-});
-
-/* ---------- salah reminder + rotating dhikr ---------- */
-const ADHKAR=['سبحان الله وبحمده، سبحان الله العظيم','الحمد لله رب العالمين','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
- 'الله أكبر كبيرًا، والحمد لله كثيرًا','لا حول ولا قوة إلا بالله','أستغفر الله العظيم وأتوب إليه','اللهم صلِّ وسلم وبارك على نبينا محمد',
- 'لا إله إلا أنت سبحانك إني كنت من الظالمين','حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم','سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر',
- 'رب زدني علمًا','اللهم إني أسألك علمًا نافعًا ورزقًا طيبًا وعملًا متقبلًا','رب اشرح لي صدري ويسر لي أمري','رب اغفر لي ولوالديّ',
- 'يا حي يا قيوم برحمتك أستغيث','اللهم أعنّي على ذكرك وشكرك وحسن عبادتك','سبحان الله عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته'];
-const dhikrEl=document.getElementById('dhikr');
-let dIdx=Math.floor(Math.random()*ADHKAR.length);
-dhikrEl.textContent=ADHKAR[dIdx];
-setInterval(()=>{
-  dhikrEl.classList.add('fade');
-  setTimeout(()=>{dIdx=(dIdx+1+Math.floor(Math.random()*(ADHKAR.length-1)))%ADHKAR.length;dhikrEl.textContent=ADHKAR[dIdx];dhikrEl.classList.remove('fade')},400);
-},9000);
-// keep sticky offsets in step with the header height (the dhikr bar can wrap)
-const topbar=document.getElementById('topbar');
-const setTopH=()=>document.documentElement.style.setProperty('--topH',topbar.offsetHeight+'px');
-// hide the nav row while scrolling down, bring it back on the way up
-let lastY=scrollY;
-addEventListener('scroll',()=>{
-  const y=scrollY; if(Math.abs(y-lastY)<8) return;
-  topbar.classList.toggle('nav-up',y>lastY&&y>120); lastY=y;
-},{passive:true});
-setTopH(); if(window.ResizeObserver) new ResizeObserver(setTopH).observe(topbar); else addEventListener('resize',setTopH);
-
-/* ---------- reaction animation: play when a tube scrolls into view, replay on tap ---------- */
-const io=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('play');io.unobserve(e.target)}}),{threshold:.45}):null;
-function armTubes(){document.querySelectorAll('svg.rx:not(.armed)').forEach(t=>{t.classList.add('armed');io?io.observe(t):t.classList.add('play')})}
-document.addEventListener('click',e=>{const t=e.target.closest('svg.rx');if(!t||e.target.closest('button,a'))return;t.classList.remove('play');void t.getBoundingClientRect();t.classList.add('play')});
-new MutationObserver(()=>armTubes()).observe(document.body,{childList:true,subtree:true});
-
-/* ---------- mind map ---------- */
-const mmBox=document.getElementById('mm');
-Object.assign(U.en,{mmRoot:'Unknown salt',mmAcid:'Acidic radicals',mmBase:'Basic radicals'});
-Object.assign(U.ar,{mmRoot:'ملح مجهول',mmAcid:'الشقوق الحامضية',mmBase:'الشقوق القاعدية'});
-function mmLeaves(g){
-  if(g.ions) return g.ions.map((ion,i)=>`<a class="mm-leaf" href="#${g.id}-${i}" data-p="mm-${g.id}">${draw(ion.obs[0])}<span dir="ltr">${fx(ion.ion)}</span></a>`).join('');
-  return g.mem.map(m=>`<a class="mm-leaf" href="#${g.id}" data-p="mm-${g.id}">${draw(g.split?P('W'):N)}<span dir="ltr">${fx(m)}</span></a>`).join('');
-}
-function mmRender(){
-  const col=(key,gs,cls)=>`<div class="mm-col ${cls}"><div class="mm-branch" id="mm-${cls}">${u(key)}</div>${gs.map(g=>`<div class="mm-row"><div class="mm-g" id="mm-${g.id}"><b>${fx(g.gp)}</b>${rchip(parseRg(g.rg).rest)}</div><div class="mm-leaves">${mmLeaves(g)}</div></div>`).join('')}</div>`;
-  mmBox.innerHTML=`<svg class="mm-lines" id="mmLines" aria-hidden="true"></svg><div class="mm-root" id="mm-root">${draw({t:'tube',solid:true})}${u('mmRoot')}</div><div class="mm-cols">${col('mmAcid',ACID,'acid')}${col('mmBase',BASE,'base')}</div>`;
-  requestAnimationFrame(mmLines);
-}
-function mmLines(){
-  const svg=document.getElementById('mmLines'); if(!svg) return;
-  const R=mmBox.getBoundingClientRect(), rtl=AR;
-  const box=id=>{const r=document.getElementById(id).getBoundingClientRect();return {l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,cx:(r.left+r.right)/2-R.left,cy:(r.top+r.bottom)/2-R.top}};
-  const down=(a,b,col,label)=>{const y1=a.b,y2=b.t,m=(y1+y2)/2;return `<path pathLength="1" stroke="${col}" d="M${a.cx} ${y1}C${a.cx} ${m} ${b.cx} ${m} ${b.cx} ${y2}"/>`+(label?`<text x="${a.cx+8}" y="${m+4}">${label}</text>`:'')};
-  const side=(a,el,col)=>{const r=el.getBoundingClientRect(),b={l:r.left-R.left,r:r.right-R.left,cy:(r.top+r.bottom)/2-R.top,t:r.top-R.top};
-    const x1=rtl?a.l:a.r, x2=rtl?b.r:b.l, y2=b.cy, mx=(x1+x2)/2;
-    return `<path pathLength="1" stroke="${col}" stroke-opacity=".45" stroke-width="1.4" d="M${x1} ${a.cy}C${mx} ${a.cy} ${mx} ${y2} ${x2} ${y2}"/>`};
-  let h='';
-  [['acid',ACID,'var(--edge)'],['base',BASE,'var(--cyan)']].forEach(([k,gs,col])=>{
-    const root=box('mm-root'), br=box('mm-'+k);
-    // when the two columns stack (phones), only the first branch hangs from the root
-    const firstCol=k==='acid'||document.getElementById('mm-acid').getBoundingClientRect().top>=document.getElementById('mm-base').getBoundingClientRect().top-4;
-    if(firstCol) h+=down(root,br,col);
-    let prev=br;
-    gs.forEach((g,i)=>{const gb=box('mm-'+g.id);h+=down(prev,gb,col,i?'−ve':'');prev=gb;
-      document.querySelectorAll(`.mm-leaf[data-p="mm-${g.id}"]`).forEach(el=>h+=side(gb,el,col));});
-  });
-  svg.innerHTML=h;
-}
-addEventListener('resize',()=>requestAnimationFrame(mmLines));
-if(window.ResizeObserver) new ResizeObserver(()=>requestAnimationFrame(mmLines)).observe(mmBox);
-const mmIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mmBox.classList.add('play');mmIO.disconnect()}}),{threshold:.2}):null;
-if(mmIO) mmIO.observe(mmBox);
-
-/* ---------- reveal sections as you scroll, plus a reading-progress bar ---------- */
-const RV_SEL='.hero>*,.stats>*,.sec-h,.mm,.mm-row,.panel,.toolbar,.key,.index,.jump,.scheme>h2,.scheme>p,.ladder,.ghead,.grack,.card,.end,.dev-card,.idea,.site-foot .wrap>*';
-const rvIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -6% 0px'}):null;
-function armReveal(){
-  if(!rvIO) return;
-  document.documentElement.classList.add('rv-on');
-  const fresh=[...document.querySelectorAll(RV_SEL)].filter(el=>!el.classList.contains('rv')&&!el.closest('#benchBox,#labBox,#quizBox'));
-  const seen=new Map();
-  fresh.forEach(el=>{const p=el.parentElement,i=seen.get(p)||0;seen.set(p,i+1);el.style.transitionDelay=(i%4)*90+'ms';el.classList.add('rv');rvIO.observe(el)});
-}
-const progEl=document.getElementById('progress');
-const setProg=()=>{const h=document.documentElement.scrollHeight-innerHeight;progEl.style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%'};
-addEventListener('scroll',setProg,{passive:true}); addEventListener('resize',setProg);
-
-/* ---------- highlight the nav link for the section on screen ---------- */
-const navLinks=[...document.querySelectorAll('.links a')];
-const spy=()=>{
-  const y=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topH'))||61)+80;
-  let cur=null;
-  navLinks.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t&&t.getBoundingClientRect().top<=y)cur=a});
-  navLinks.forEach(a=>a.classList.toggle('on',a===cur));
-};
-addEventListener('scroll',spy,{passive:true});
-
-const baseRender=render;
-render=function(){
-  baseRender();
-  const radicals=[...ACID,...BASE].reduce((n,g)=>n+g.mem.length,0);
-  document.getElementById('stats').innerHTML=[[radicals,'statR'],[main.querySelectorAll('.tests li').length,'statT'],[chips.children.length,'statC']]
-    .map(([n,k],i)=>`<div class="stat"><span class="stic" aria-hidden="true">${[draw(P('Y')),BOTTLE,'<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4" fill="#f0c419"/><circle cx="16" cy="9" r="4" fill="#3c9a4c"/><circle cx="12" cy="16" r="4" fill="#d0302b"/></svg>'][i]}</span><div><b>${n}</b><span>${u(k)}</span></div></div>`).join('');
-  mmRender(); benchRender(); labRender(); quiz.i===null?newQ():quizRender();
-  qIn.placeholder=AR?qIn.dataset.phAr:qIn.dataset.phEn; qIn.setAttribute('aria-label',u('search'));
-  syncTheme();
-  applySearch();
-  document.querySelectorAll('.yr').forEach(e=>e.textContent=new Date().getFullYear());
-  armTubes(); armReveal(); setProg(); spy();
-};
-try{AR=localStorage.getItem('salt-lang')==='ar'}catch(e){}
-render();
-</script>
+<!-- [SCRIPTS] order matters: data → text → draw → sections → extras → app (app starts everything) -->
+<script src="js/data.js"></script>
+<script src="js/data-course.js"></script>
+<script src="js/text.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/map.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/tests.js"></script>
+<script src="js/study.js"></script>
+<script src="js/course.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

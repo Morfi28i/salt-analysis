@@ -1,0 +1,16 @@
+{
+  "name": "Salt Analysis Bench · التحليل الكيفي للأملاح",
+  "short_name": "تحليل الأملاح",
+  "description": "Practical chemistry study app: lab simulator, drawn tests, course chapters and quizzes. English and Arabic.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "ar",
+  "dir": "auto",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

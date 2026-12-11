@@ -1,0 +1,70 @@
+/* =====================================================================
+   [MOTION]  كل الحركة والأنيميشن في مكان واحد
+   Everything that moves. Turned off for people who ask their device
+   for less motion (bottom of the file).
+   ===================================================================== */
+
+/* [MOTION-TUBES] the tube "plays" its reaction when it scrolls into view or is tapped */
+.rx{cursor:pointer}
+.rx .liq,.rx .ppt,.rx .ringb{transform-box:fill-box;transform-origin:50% 100%}
+.rx .dropx{opacity:0}
+.rx.play .dropx{animation:dropx .6s ease-in both}
+.rx.play .liq{animation:fillup .7s .25s ease-out both}
+.rx.play .ppt{animation:settle .8s .9s ease-out both}
+.rx.play .pp circle{animation:sink 1s .75s ease-in both}
+.rx.play .pp circle:nth-child(2){animation-delay:.9s}
+.rx.play .pp circle:nth-child(3){animation-delay:1.05s}
+.rx.play .pp circle:nth-child(4){animation-delay:1.2s}
+.rx.play .ringb{animation:fadein .8s .9s both}
+.rx.play .gasg{animation:fadein .9s .7s both}
+.rx.play .t2{animation:fadein .6s 1.5s both}
+@keyframes dropx{0%{opacity:1;transform:translateY(-12px)}85%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
+@keyframes fillup{from{transform:scaleY(0)}to{transform:none}}
+@keyframes settle{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes sink{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* [MOTION-LOOPS] gas rising, bubbles, flame flicker (always running) */
+.fume{animation:rise 2.4s ease-out infinite}
+.fume:nth-child(2){animation-delay:.8s}
+.fume:nth-child(3){animation-delay:1.6s}
+.bb{animation:bub 1.6s linear infinite}
+.flm{transform-origin:20px 84px;animation:flick 1.2s ease-in-out infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-8px);opacity:0}}
+@keyframes bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-22px);opacity:0}}
+@keyframes flick{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.94)}}
+
+/* [MOTION-LAB] drop falling into the big tube when you add a reagent */
+.pour .drop{animation:drop .5s ease-in forwards}
+@keyframes drop{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,95px)}}
+/* [MOTION-SWIRL] after the drop lands, the tube is shaken gently */
+.pour svg{transform-origin:50% 100%;animation:swirl .7s ease-in-out .45s}
+@keyframes swirl{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
+/* [MOTION-HEAT] a burner flame flickers under the tube for heated reagents */
+.tube-big .burner{position:absolute;bottom:-10px;left:50%;width:22px;height:30px;transform:translateX(-50%) scale(0);transform-origin:50% 100%;opacity:0;pointer-events:none}
+.tube-big .burner i{position:absolute;inset:0;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 80%,#fff 0 18%,var(--cyan) 30%,#2563eb 60%,transparent 72%);animation:flick .18s ease-in-out infinite alternate}
+.tube-big.hot .burner{animation:burn 2.6s ease .3s both}
+@keyframes burn{0%{opacity:0;transform:translateX(-50%) scale(0)}12%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.4)}}
+@keyframes flick{from{transform:scaleY(1) skewX(-3deg)}to{transform:scaleY(1.12) skewX(3deg)}}
+
+/* [MOTION-MAP] the map's lines draw themselves */
+.mm.play .mm-lines path{animation:drawl 1.4s ease-out both}
+@keyframes drawl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* [MOTION-REVEAL] blocks slide up as you scroll to them */
+html.rv-on .rv{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+html.rv-on .rv.in{opacity:1;transform:none}
+
+/* [MOTION-CARD] a card flashes when the map sends you to it */
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 transparent}25%{box-shadow:0 0 0 3px var(--cyan)}}
+
+/* [MOTION-PAUSE] off-screen tubes stop their loops (js/extras.js → [X-PAUSE]) */
+.rx.idle .fume,.rx.idle .bb,.rx.idle .flm{animation-play-state:paused}
+
+/* less motion for people who ask for it */
+@media (prefers-reduced-motion:reduce){
+  .pour svg,.tube-big .burner,.tube-big .burner i{animation:none!important}
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html.rv-on .rv{opacity:1;transform:none}
+}
